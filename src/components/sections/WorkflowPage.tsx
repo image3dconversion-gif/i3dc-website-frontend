@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Section } from "@/components/ui/Section";
 import { IconList } from "@/components/ui/IconList";
 import { StickySubnav, type SubnavItem } from "@/components/ui/StickySubnav";
@@ -81,9 +82,11 @@ export interface WorkflowContent {
  */
 export function WorkflowPage({
   c,
+  discussFirstLinks,
 }: {
   // `canonical` is carried by the workflows.ts entries; used for breadcrumb SEO.
   c: WorkflowContent & { canonical?: string };
+  discussFirstLinks?: ReactNode;
 }) {
   // Never duplicate the primary: if the page leads with "Discuss", the
   // secondary becomes the Case Portal route, otherwise Discuss a Complex Case.
@@ -269,6 +272,7 @@ export function WorkflowPage({
           <div className="rounded-[var(--radius-card)] border border-line border-l-4 border-l-brand bg-white p-6 shadow-[var(--shadow-sm)]">
             <h2 id="wp-discuss" className="text-lg">Discuss the case first if…</h2>
             <p className="mt-2 text-sm text-ink">{c.discussFirst}</p>
+            {discussFirstLinks}
           </div>
         </Section>
       )}
