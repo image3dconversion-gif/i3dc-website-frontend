@@ -145,7 +145,7 @@ export const workflows: Record<string, WorkflowEntry> = {
       "Advanced digital planning support for zygomatic and pterygoid implant cases, coordinated around anatomy, restorative intent and clinician approval.",
     canonical: "/zygoma-pterygoid-planning/",
     eyebrow: "Zygoma & pterygoid planning",
-    h1: "Advanced implant planning where anatomy and restoration must agree.",
+    h1: "Zygomatic and pterygoid implant planning where anatomy and restoration agree",
     heroBody:
       "Planning and workflow support for qualified treating clinicians managing zygomatic and pterygoid cases, coordinated around anatomy, implant trajectory and the prosthetic plan.",
     note: "This is planning and workflow support for qualified treating clinicians. Digital planning does not remove the clinical risk of advanced surgery; diagnosis, indication, consent and execution remain with the treating team.",
