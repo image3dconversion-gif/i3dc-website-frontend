@@ -8,6 +8,7 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { IconList } from "@/components/ui/IconList";
 import { cta } from "@/content/cta-routes";
 import { img } from "@/content/images";
+import { Fp3StillStrip } from "@/components/sections/CaseShowcase";
 
 // Copy source: How It Works / Workflow Overview v1.0 (visitor copy only).
 export async function generateMetadata(): Promise<Metadata> {
@@ -80,6 +81,7 @@ export default function HowItWorksPage() {
             </li>
           ))}
         </ol>
+        <Fp3StillStrip step={`${stages[3].n} · ${stages[3].title}`} />
       </Section>
 
       <Section tone="tint" aria-labelledby="routes-h">

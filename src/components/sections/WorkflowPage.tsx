@@ -4,6 +4,7 @@ import { StickySubnav, type SubnavItem } from "@/components/ui/StickySubnav";
 import { PageHero } from "@/components/sections/PageHero";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { CutoutFrame } from "@/components/ui/CutoutFrame";
+import { MotionLoop } from "@/components/ui/MotionLoop";
 import { Accordion, type QA } from "@/components/ui/Accordion";
 import { FaqPageJsonLd, BreadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { cta, discussCaseHref } from "@/content/cta-routes";
@@ -48,7 +49,20 @@ export interface WorkflowContent {
   lists?: DetailList[];
   /** Optional produced-output cut-outs (real de-identified assets on a brand
    *  ground). Shown as a "Produced output" strip. 2–3 items reads best. */
-  gallery?: { h2: string; body?: string; items: GalleryItem[] };
+  gallery?: {
+    h2: string;
+    body?: string;
+    items: GalleryItem[];
+    /** Optional silent case loop shown above the gallery items, with its own
+     *  qualifiers and a link to the full case film. */
+    motion?: {
+      sources: { large: string; phone: string };
+      poster: Img;
+      caption: string;
+      notes: readonly string[];
+      link: { label: string; href: string };
+    };
+  };
   /** "Where cases commonly stall" — issues caught before planning. */
   commonErrors?: string[];
   /** Optional responsibility / limitation callouts. */
@@ -170,6 +184,21 @@ export function WorkflowPage({
             <h2 id="wp-output">{c.gallery.h2}</h2>
             {c.gallery.body && <p className="mt-4 text-ink">{c.gallery.body}</p>}
           </div>
+          {c.gallery.motion && (
+            <div className="mt-8 max-w-3xl">
+              <MotionLoop
+                sources={c.gallery.motion.sources}
+                poster={c.gallery.motion.poster}
+                caption={c.gallery.motion.caption}
+                notes={c.gallery.motion.notes}
+              />
+              <p className="mt-4 text-sm text-ink">
+                <a href={c.gallery.motion.link.href} className="font-semibold text-brand underline underline-offset-4">
+                  {c.gallery.motion.link.label}
+                </a>
+              </p>
+            </div>
+          )}
           <ul
             className={`mt-8 grid items-start gap-6 ${galleryCols[(c.gallery.items.length >= 3 ? 3 : 2) as 2 | 3]}`}
           >

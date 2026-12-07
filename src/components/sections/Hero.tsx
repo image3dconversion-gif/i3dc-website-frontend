@@ -3,6 +3,9 @@ import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { PlanningPanel } from "@/components/ui/PlanningPanel";
+import { Fp1HeroMedia } from "@/components/ui/Fp1HeroMedia";
+import { HOME_HERO_VARIANT } from "@/content/media/hero-variant";
+import { fp1Hero, fp1Qualifiers } from "@/content/media/fp1";
 import { cta } from "@/content/cta-routes";
 import { img } from "@/content/images";
 
@@ -24,6 +27,7 @@ interface HeroCopy {
  * fallback); the layout and visuals stay in code.
  */
 export function Hero({ hero }: { hero: HeroCopy }) {
+  if (HOME_HERO_VARIANT === "fp1") return <Fp1Hero hero={hero} />;
   return (
     <section className="relative overflow-hidden border-b border-white/10 band-navy text-[var(--text-on-invert)]">
       {/* light blueprint texture over the navy band, fading from the top-right */}
@@ -115,6 +119,56 @@ export function Hero({ hero }: { hero: HeroCopy }) {
             </div>
           </div>
         </div>
+      </Container>
+    </section>
+  );
+}
+
+/**
+ * FP1 hero. Same copy, CTAs and links as the current navy hero; only the
+ * ground and the media change. ACCC layout zones: desktop copy in x 5-45 %,
+ * subject right; below 1280 px the copy comes first and the media follows as
+ * the specified 1:1 crop. The required composition note and the FP1
+ * qualifiers sit in a caption strip under the media.
+ */
+function Fp1Hero({ hero }: { hero: HeroCopy }) {
+  return (
+    <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#f8f7fe,#ebf0f9)]">
+      <div className="relative flex flex-col lg:flex-row lg:items-center xl:min-h-[min(56.25vw,900px)]">
+        <Fp1HeroMedia />
+        <Container className="relative z-10 order-1 w-full py-12 md:py-16 lg:min-w-0 lg:flex-1 xl:order-none xl:flex-none xl:py-20">
+          <div className="max-w-xl xl:max-w-[min(34rem,37vw)]">
+            <Eyebrow>{hero.eyebrow}</Eyebrow>
+            <h1 className="text-[length:var(--fs-hero)] font-bold leading-[1.03] tracking-[-0.02em] text-heading">
+              {hero.h1}
+            </h1>
+            <p className="mt-5 text-lg text-ink">{hero.body}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href={cta.startCase.href} external={cta.startCase.external}>
+                {cta.startCase.label}
+              </ButtonLink>
+              <ButtonLink href={cta.discussCase.href} variant="secondary">
+                {cta.discussCase.label}
+              </ButtonLink>
+            </div>
+            <p className="mt-5 text-sm">
+              <a
+                href={cta.openPortal.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-brand underline underline-offset-4"
+              >
+                {hero.utility}
+              </a>
+            </p>
+            <p className="mt-6 text-xs text-muted">{hero.professionalNote}</p>
+          </div>
+        </Container>
+      </div>
+      <Container className="relative z-10 pb-4 pt-3 xl:pt-0">
+        <p className="text-[11px] leading-snug text-muted xl:text-right">
+          {fp1Hero.note} {fp1Qualifiers.join(" ")}
+        </p>
       </Container>
     </section>
   );

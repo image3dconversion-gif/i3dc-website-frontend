@@ -8,6 +8,8 @@ import { RouteCards } from "@/components/sections/RouteCards";
 import { PortalMock } from "@/components/sections/PortalMock";
 import { PortalInterestForm } from "@/components/sections/PortalInterestForm";
 import { portal } from "@/content/site";
+import { MotionLoop } from "@/components/ui/MotionLoop";
+import { fp3Copy, fp3Ctas, fp3Loop, fp3Qualifiers } from "@/content/media/fp3";
 
 // Copy source: Case Portal Page v1.0. PUBLIC GATEWAY ONLY — explains the portal
 // and routes in. No clinical upload, no invented screenshots, no PII.
@@ -100,17 +102,30 @@ export default function CasePortalPage() {
         </Container>
       </section>
 
+      {/* Portal showcase block (FP3 loop, MKT-08 approved positioning and CTA). */}
       <Section aria-labelledby="portal-sep">
-        <div className="max-w-3xl">
-          <span aria-hidden className="tech-rule mb-4 block" />
-          <h2 id="portal-sep">The portal is where the workflow becomes visible</h2>
-          <p className="mt-4 text-ink">
-            A guided implant case should not disappear after records are sent. The portal gives each
-            practice a clearer view of where a case stands, what has been submitted, what is being
-            checked, what needs review and what action is required before production or file delivery
-            moves forward — across routine, full-arch, immediate-loading, advanced, design-only and
-            design-to-delivery workflows.
-          </p>
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div>
+            <span aria-hidden className="tech-rule mb-4 block" />
+            <h2 id="portal-sep">The portal is where the workflow becomes visible</h2>
+            <p className="mt-4 text-ink">
+              A guided implant case should not disappear after records are sent. The portal gives each
+              practice a clearer view of where a case stands, what has been submitted, what is being
+              checked, what needs review and what action is required before production or file delivery
+              moves forward — across routine, full-arch, immediate-loading, advanced, design-only and
+              design-to-delivery workflows.
+            </p>
+            <p className="mt-6 text-lg font-semibold text-heading">{fp3Copy.portalPositioning}</p>
+            <div className="mt-5">
+              <ButtonLink href={fp3Ctas.secondary.href}>{fp3Ctas.secondary.label}</ButtonLink>
+            </div>
+          </div>
+          <MotionLoop
+            sources={fp3Loop.sources}
+            poster={fp3Loop.poster}
+            caption={fp3Loop.caption}
+            notes={fp3Qualifiers}
+          />
         </div>
       </Section>
 

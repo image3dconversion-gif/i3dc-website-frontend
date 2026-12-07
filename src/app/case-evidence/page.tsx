@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { PageHero } from "@/components/sections/PageHero";
 import { RouteCards } from "@/components/sections/RouteCards";
 import { PlanningPanel } from "@/components/ui/PlanningPanel";
+import { CaseShowcase } from "@/components/sections/CaseShowcase";
 import { getCaseEvidence } from "@/content/source";
 import { cta } from "@/content/cta-routes";
 import { img } from "@/content/images";
@@ -65,7 +66,9 @@ export default async function CaseEvidencePage() {
         imageLabel="Guided implant plan"
       />
 
-      <Section aria-labelledby="pattern-h">
+      <CaseShowcase />
+
+      <Section tone="tint" aria-labelledby="pattern-h">
         <span aria-hidden className="tech-rule mb-4 block" />
         <div className="max-w-2xl">
           <h2 id="pattern-h">Every case uses the same evidence pattern</h2>
@@ -84,7 +87,7 @@ export default async function CaseEvidencePage() {
         </ol>
       </Section>
 
-      <Section tone="tint" aria-labelledby="walk-h">
+      <Section aria-labelledby="walk-h">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <div>
             <h2 id="walk-h">How a published case reads</h2>
@@ -108,7 +111,7 @@ export default async function CaseEvidencePage() {
         </div>
       </Section>
 
-      <Section aria-labelledby="obj-h">
+      <Section tone="tint" aria-labelledby="obj-h">
         <h2 id="obj-h">Organised by case objective</h2>
         <p className="mt-4 max-w-2xl text-ink">
           Explore the workflow behind each case type while consent-cleared examples are prepared.
@@ -117,7 +120,7 @@ export default async function CaseEvidencePage() {
       </Section>
 
       {cases.length > 0 && (
-        <Section tone="tint" aria-labelledby="published-h">
+        <Section aria-labelledby="published-h">
           <h2 id="published-h">Published case workflows</h2>
           <p className="mt-4 max-w-2xl text-ink">
             De-identified, consent-cleared examples, each presented in the same transparent pattern.

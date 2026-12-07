@@ -10,6 +10,8 @@
 import { WorkflowContent } from "@/components/sections/WorkflowPage";
 import { img } from "@/content/images";
 import { cta } from "@/content/cta-routes";
+import { fp3Loop, fp3Qualifiers } from "@/content/media/fp3";
+import { fp1GuideLoop, fp1Qualifiers } from "@/content/media/fp1";
 
 export interface WorkflowEntry extends WorkflowContent {
   seoTitle: string;
@@ -47,6 +49,13 @@ export const workflows: Record<string, WorkflowEntry> = {
     gallery: {
       h2: "From plan to produced guide",
       body: "The restoration-led plan carried through to a produced, seated surgical guide.",
+      motion: {
+        sources: fp1GuideLoop.sources,
+        poster: fp1GuideLoop.poster,
+        caption: fp1GuideLoop.caption,
+        notes: fp1Qualifiers,
+        link: { label: "Watch the full FP1 case, chapter by chapter", href: "/case-evidence/#fp1-case" },
+      },
       items: [
         { image: img.pGuideSingleScan, caption: "Single-implant guide referenced to the scan model." },
         { image: img.pGuideFullArch, caption: "Full-arch guide with guided sleeves and fixation." },
@@ -99,6 +108,13 @@ export const workflows: Record<string, WorkflowEntry> = {
     gallery: {
       h2: "The produced full-arch sequence",
       body: "One prosthetic objective, carried across the guide stack and into the delivered prosthesis.",
+      motion: {
+        sources: fp3Loop.sources,
+        poster: fp3Loop.poster,
+        caption: fp3Loop.caption,
+        notes: fp3Qualifiers,
+        link: { label: "Watch the full FP3 case, chapter by chapter", href: "/case-evidence/#fp3-case" },
+      },
       items: [
         { image: img.pStackableGrey, caption: "Stackable guide system, shown layer by layer." },
         { image: img.pStackableMetalModel, caption: "Guide and metal framework seated on the model." },
