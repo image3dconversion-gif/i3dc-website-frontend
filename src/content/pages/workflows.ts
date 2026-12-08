@@ -285,8 +285,8 @@ export const workflows: Record<string, WorkflowEntry> = {
     imageLabel: "Guide design (CAD)",
     heroCutout: true,
     intro: {
-      h2: "What this workflow protects",
-      body: "Design-only keeps you in control of production while removing the planning and design risk. It protects a clean handoff: you receive reviewed, ready-to-print files with a clear boundary on what remains a local production responsibility — so nothing is assumed on either side.",
+      h2: "Surgical guide design for practices and labs that print locally",
+      body: "Design Only is for practices and labs that need surgical guide design files and manage production locally. We agree which records and files are needed for each case and confirm the deliverables before work begins. Your team remains responsible for printing, post-processing, fit checks and device release unless those steps are explicitly included in scope.",
     },
     lists: [
       { title: "What can be supplied", items: ["Reviewed planning files", "Guide design files", "Production-ready outputs where scope and record quality are confirmed"] },
