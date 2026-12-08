@@ -238,7 +238,7 @@ export const workflows: Record<string, WorkflowEntry> = {
       "Prepare dental case data with DICOM-to-STL conversion, CBCT segmentation, scan alignment and diagnostic support for digital workflows.",
     canonical: "/case-data-preparation/",
     eyebrow: "Case data & diagnostic preparation",
-    h1: "Reliable planning begins with usable case data.",
+    h1: "DICOM to STL conversion and CBCT segmentation for implant planning",
     heroBody:
       "DICOM handling, CBCT segmentation, intraoral and model scan use, and scan alignment — prepared so your case reaches a clean planning stage.",
     primary: { label: "Review File Requirements", href: "/case-requirements/" },
