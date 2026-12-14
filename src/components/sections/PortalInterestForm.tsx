@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 import { captureAcquisition } from "@/lib/attribution/acquisition";
 import { readMeasurementConsent } from "@/lib/meta/consent";
@@ -35,6 +35,8 @@ type Status = "idle" | "submitting" | "success" | "error";
 
 export function PortalInterestForm() {
   const [status, setStatus] = useState<Status>("idle");
+  /** True from the moment a submit is accepted until it settles. */
+  const submitting = useRef(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [fallbackRef, setFallbackRef] = useState<string | null>(null);
   const [meta, setMeta] = useState<{
@@ -71,6 +73,10 @@ export function PortalInterestForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Synchronous re-entry guard. `status` is React state, which does not
+    // update within this task, so the disabled button alone does not stop two
+    // clicks in the same tick — and each would create its own CRM record.
+    if (submitting.current) return;
     const formEl = e.currentTarget;
     if (!formEl.checkValidity()) {
       formEl.reportValidity();
@@ -87,10 +93,11 @@ export function PortalInterestForm() {
       email: String(fd.get("email") || ""),
       message: "",
       consent: fd.get("consent") === "on",
-      // Read independently — each permission is earned by its own tick.
-      consentEmailMarketing: fd.get("consentEmailMarketing") === "on",
-      consentWhatsAppMarketing: fd.get("consentWhatsAppMarketing") === "on",
-      consentWhatsAppOperational: false,
+      // Request-specific REPLY permissions, each earned by its own tick. This
+      // route sends no promotional field: an invitation request must never
+      // establish promotional permission.
+      invitationReplyEmail: fd.get("invitationReplyEmail") === "on",
+      invitationReplyWhatsApp: fd.get("invitationReplyWhatsApp") === "on",
       companyWebsite: String(fd.get("companyWebsite") || ""), // honeypot
       pageSource: "/case-portal/",
       utm: meta.utm,
@@ -98,6 +105,7 @@ export function PortalInterestForm() {
       measurementConsent: readMeasurementConsent(),
     };
 
+    submitting.current = true;
     setStatus("submitting");
     setErrorMsg("");
     setFallbackRef(null);
@@ -124,12 +132,18 @@ export function PortalInterestForm() {
     } catch {
       setErrorMsg("Network error. Please try again.");
       setStatus("error");
+    } finally {
+      submitting.current = false;
     }
   }
 
   return (
     <form
       id="notify"
+      // Native submission is POST, so that a submit landing before this
+      // component hydrates cannot put name, email or phone into the URL as a
+      // GET query string. The JS path below still handles every real submit.
+      method="post"
       noValidate
       onSubmit={onSubmit}
       className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-float)] sm:p-8"
@@ -201,13 +215,17 @@ export function PortalInterestForm() {
           </span>
         </label>
         <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" name="consentEmailMarketing" required className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
+          <input type="checkbox" name="invitationReplyEmail" required className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
           <span>Email me about my I3DC Case Portal invitation request.{req}</span>
         </label>
         <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" name="consentWhatsAppMarketing" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
+          <input type="checkbox" name="invitationReplyWhatsApp" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
           <span>Also reply on WhatsApp about this request (optional).</span>
         </label>
+        <p className="text-xs text-muted">
+          These cover our reply to this request only. Requesting an invitation does
+          not sign you up for marketing, and we will not add you to any mailing list.
+        </p>
       </div>
 
       <button

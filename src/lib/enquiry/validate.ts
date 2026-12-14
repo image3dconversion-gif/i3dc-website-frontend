@@ -6,9 +6,10 @@
 import { normaliseConsent } from "../meta/consent";
 import {
   BUSINESS_TAG,
-  CONSENT_SOURCE,
-  CONSENT_WORDING_VERSION,
+  CONSENT_SOURCES,
+  CONSENT_WORDING_VERSIONS,
   FORM_TYPES,
+  PROFESSIONAL_INTERESTS,
   INQUIRY_TYPES,
   LEAD_SOURCE,
   SERVICE_INTENT,
@@ -18,7 +19,9 @@ import {
   type EnquiryPayload,
   type FormType,
   type InquiryType,
+  type ConsentSelections,
   type NormalisedEnquiry,
+  type ProfessionalInterestKey,
   type ServiceIntent,
   type ServiceKey,
   type Utm,
@@ -190,6 +193,14 @@ export function validateEnquiry(
     errors.consent = "Please confirm you agree before sending.";
   }
 
+  // The invitation route replies by email, so that reply permission is required
+  // here — exactly as the live form already requires it. It is a REPLY
+  // permission, never promotional: declining promotion cannot block a request,
+  // because this route captures no promotional choice at all.
+  if (isPortalInterest && body.invitationReplyEmail !== true) {
+    errors.invitationReplyEmail = "Please confirm we may reply to this request by email.";
+  }
+
   const pageSource = clean(body.pageSource, MAX.short) || undefined;
   const structuredIntake = !isPortalInterest && (
     /^\/discuss-a-case\/?$/.test(pageSource ?? "") ||
@@ -210,15 +221,33 @@ export function validateEnquiry(
   const organization = clean(body.organization, MAX.short) || undefined;
   const phoneNormalisation = normalisePhone(phone);
 
-  // The three marketing/operational permissions are read INDEPENDENTLY of the
-  // required processing consent above. An unticked box is a refusal, and a
-  // missing key is an unticked box — never inherit permission from `consent`.
-  const consentSelections = {
+  // Every permission is read INDEPENDENTLY of the required processing consent.
+  // An unticked box is a refusal, a missing key is an unticked box, and only an
+  // explicit `true` grants anything — never inherit permission from `consent`.
+  //
+  // The two families are mutually exclusive by ROUTE, enforced here on the
+  // server rather than trusted from the browser:
+  //   • invitation route  → reply permissions only, no promotional capture
+  //   • service route     → operational + promotional choices
+  // A promotional flag arriving from the invitation form is therefore refused,
+  // not honoured: no browser-supplied assertion counts as verification.
+  const consentSelections: ConsentSelections = {
     processing: true,
-    operationalWhatsApp: optIn(body.consentWhatsAppOperational),
-    emailMarketing: optIn(body.consentEmailMarketing),
-    whatsAppMarketing: optIn(body.consentWhatsAppMarketing),
+    invitationReplyEmail: isPortalInterest && optIn(body.invitationReplyEmail),
+    invitationReplyWhatsApp: isPortalInterest && optIn(body.invitationReplyWhatsApp),
+    operationalWhatsApp: !isPortalInterest && optIn(body.consentWhatsAppOperational),
+    emailMarketing: !isPortalInterest && optIn(body.consentEmailMarketing),
+    whatsAppMarketing: !isPortalInterest && optIn(body.consentWhatsAppMarketing),
   };
+
+  // Voluntary interests: controlled labels only, never client text, de-duplicated,
+  // and only on the service route — the invitation form asks no such question.
+  const professionalInterests = isPortalInterest || !Array.isArray(body.professionalInterests)
+    ? []
+    : [...new Set(body.professionalInterests)]
+        .filter((k): k is ProfessionalInterestKey =>
+          typeof k === "string" && Object.hasOwn(PROFESSIONAL_INTERESTS, k))
+        .map((k) => PROFESSIONAL_INTERESTS[k] as string);
 
   const value: NormalisedEnquiry = {
     formType,
@@ -248,8 +277,11 @@ export function validateEnquiry(
     consentSelections,
     // Server clock, not a client timestamp: consent provenance must not be spoofable.
     consentCapturedAtIso: receivedAtIso,
-    consentSource: CONSENT_SOURCE,
-    consentWordingVersion: CONSENT_WORDING_VERSION,
+    // Server-fixed from the resolved formType, so a client cannot claim another
+    // surface's provenance.
+    consentSource: CONSENT_SOURCES[formType],
+    consentWordingVersion: CONSENT_WORDING_VERSIONS[formType],
+    professionalInterests,
     normalisedEmail: normaliseEmail(email),
     normalisedPhone: phoneNormalisation.normalised,
     phoneBasis: phoneNormalisation.basis,

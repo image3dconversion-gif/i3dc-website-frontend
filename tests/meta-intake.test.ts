@@ -164,7 +164,7 @@ const enquiry = (over: Record<string, unknown> = {}) => ({
 });
 
 const invitation = (over: Record<string, unknown> = {}) =>
-  enquiry({ formType: "portal-interest", inquiryType: "general", message: "", serviceKey: undefined, pageSource: "/case-portal/", ...over });
+  enquiry({ formType: "portal-interest", inquiryType: "general", message: "", serviceKey: undefined, pageSource: "/case-portal/", invitationReplyEmail: true, ...over });
 
 const PORTAL_REFERER = "http://127.0.0.1:3001/case-portal/?utm_source=meta#request-invitation";
 
@@ -250,8 +250,9 @@ describe("structured intake through the enquiry handler", () => {
     assert.equal(lead.Meta_FBCLID, "phase1-click");
     assert.equal(lead.Consent, true);
     assert.equal(lead.Consent_WA_Operational, true);
-    assert.equal(lead.Consent_Email_Marketing, false);
-    assert.equal(lead.Consent_WA_Marketing, false);
+    // Ungranted channels are omitted, never written as false.
+    assert.equal(Object.hasOwn(lead, "Consent_Email_Marketing"), false);
+    assert.equal(Object.hasOwn(lead, "Consent_WA_Marketing"), false);
     assert.equal(Object.hasOwn(lead, "Portal_Invitation_Status"), false);
   });
 

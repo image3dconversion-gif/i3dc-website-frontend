@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   INQUIRY_LABELS,
   INQUIRY_TYPES,
+  PROFESSIONAL_INTEREST_KEYS,
+  PROFESSIONAL_INTERESTS,
   SERVICE_KEYS,
   SERVICE_LABELS,
   type EnquiryPayload,
@@ -57,6 +59,8 @@ export function ContactForm({
   const [countrySearch, setCountrySearch] = useState("");
   const [country, setCountry] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  /** True from the moment a submit is accepted until it settles. */
+  const submitting = useRef(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
   // Set when the CRM could not be reached: switches the error block into the
   // "contact us directly" state. Null for ordinary validation errors.
@@ -125,6 +129,10 @@ export function ContactForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Synchronous re-entry guard. `status` is React state, which does not
+    // update within this task, so the disabled button alone does not stop two
+    // clicks in the same tick — and each would create its own CRM record.
+    if (submitting.current) return;
     const formEl = e.currentTarget;
     if (!formEl.checkValidity()) {
       formEl.reportValidity();
@@ -144,6 +152,8 @@ export function ContactForm({
       consentWhatsAppOperational: fd.get("consentWhatsAppOperational") === "on",
       consentEmailMarketing: fd.get("consentEmailMarketing") === "on",
       consentWhatsAppMarketing: fd.get("consentWhatsAppMarketing") === "on",
+      // Voluntary topics. Keys only — the server maps them to controlled labels.
+      professionalInterests: fd.getAll("professionalInterests").map(String),
       companyWebsite: String(fd.get("companyWebsite") || ""), // honeypot
       formType: "enquiry",
       professional_role: String(fd.get("professional_role") || ""),
@@ -156,6 +166,7 @@ export function ContactForm({
       measurementConsent: readMeasurementConsent(),
     };
 
+    submitting.current = true;
     setStatus("submitting");
     setErrorMsg("");
     setFallbackRef(null);
@@ -188,11 +199,17 @@ export function ContactForm({
     } catch {
       setErrorMsg("Network error. Please try again.");
       setStatus("error");
+    } finally {
+      submitting.current = false;
     }
   }
 
   return (
     <form
+      // Native submission is POST, so that a submit landing before this
+      // component hydrates cannot put name, email or phone into the URL as a
+      // GET query string. The JS path below still handles every real submit.
+      method="post"
       noValidate
       onSubmit={onSubmit}
       className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-float)] sm:p-8"
@@ -378,6 +395,31 @@ export function ContactForm({
             />
             <span>Send me occasional updates on WhatsApp.</span>
           </label>
+        </div>
+
+        {/* Voluntary topics. Optional, unticked, and never a precondition: the
+            enquiry is answered whether or not anything here is chosen. Only the
+            KEY is submitted; the server resolves the controlled label. */}
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="text-sm font-semibold text-heading">
+            Topics you&rsquo;d like to hear about (optional)
+          </p>
+          <p className="mb-2.5 mt-1 text-xs text-muted">
+            Only applies to the channels you ticked above. Your enquiry is answered either way.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {PROFESSIONAL_INTEREST_KEYS.map((key) => (
+              <label key={key} className="flex items-start gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  name="professionalInterests"
+                  value={key}
+                  className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40"
+                />
+                <span>{PROFESSIONAL_INTERESTS[key]}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </fieldset>
 

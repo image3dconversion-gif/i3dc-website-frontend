@@ -166,11 +166,24 @@ function buildDescription(e: NormalisedEnquiry, portalRouted: boolean): string {
     e.pageSource && `Submitted from: ${e.pageSource}`,
     "",
     "Permissions (each ticked separately; unticked = refused):",
-    `  Processing this enquiry: ${yesNo(e.consentSelections.processing)}`,
-    `  Operational WhatsApp:    ${yesNo(e.consentSelections.operationalWhatsApp)}`,
-    `  Email marketing:         ${yesNo(e.consentSelections.emailMarketing)}`,
-    `  WhatsApp marketing:      ${yesNo(e.consentSelections.whatsAppMarketing)}`,
+    `  Processing this ${portalInterest ? "request" : "enquiry"}: ${yesNo(e.consentSelections.processing)}`,
+    // Invitation replies are request-specific and are NEVER subscription
+    // evidence. The route captures no promotional choice, so the Description
+    // states that explicitly rather than leaving it to be inferred.
+    portalInterest &&
+      `  Reply by email (this request):    ${yesNo(e.consentSelections.invitationReplyEmail)}`,
+    portalInterest &&
+      `  Reply on WhatsApp (this request): ${yesNo(e.consentSelections.invitationReplyWhatsApp)}`,
+    portalInterest &&
+      "  Promotional permission:           NOT CAPTURED on the invitation route.",
+    !portalInterest && `  Operational WhatsApp:    ${yesNo(e.consentSelections.operationalWhatsApp)}`,
+    !portalInterest && `  Email marketing:         ${yesNo(e.consentSelections.emailMarketing)}`,
+    !portalInterest && `  WhatsApp marketing:      ${yesNo(e.consentSelections.whatsAppMarketing)}`,
     `  Captured at: ${e.consentCapturedAtIso} · Source: ${e.consentSource} · Wording: ${e.consentWordingVersion}`,
+    // The only durable record of a many-to-many interest selection: the CRM has
+    // no field that can hold it (reported as a persistence gap, not invented).
+    e.professionalInterests.length > 0 &&
+      `  Professional interests (voluntary): ${e.professionalInterests.join(", ")}`,
     "",
     "Attribution:",
     `  Source website: ${e.attribution.sourceWebsite}`,
@@ -258,12 +271,24 @@ export function toZohoLead(e: NormalisedEnquiry): ZohoLeadRecord {
 
     // COMPATIBILITY ONLY: legacy bundled consent = permission to process this
     // enquiry. It is NOT a marketing permission and nothing downstream should
-    // read it as one — the three fields below are the permission signals.
+    // read it as one — the fields below are the permission signals.
     Consent: e.consent,
 
-    Consent_WA_Operational: e.consentSelections.operationalWhatsApp,
-    Consent_Email_Marketing: e.consentSelections.emailMarketing,
-    Consent_WA_Marketing: e.consentSelections.whatsAppMarketing,
+    // Channel permissions are written ONLY as explicit grants. A choice that
+    // was not made is OMITTED, never sent as `false`: these are shared CRM
+    // booleans, and a returning person's new row can be merged onto their
+    // canonical record, so writing `false` would silently revoke a grant they
+    // gave through another surface. Per the CRM contract: "Do not overwrite a
+    // previous grant with false merely because a field was absent."
+    //
+    // The invitation route therefore writes NO promotional field at all. Its
+    // WhatsApp reply permission maps to the OPERATIONAL flag — a reply about
+    // this request — and never to a marketing flag.
+    ...(e.consentSelections.operationalWhatsApp || e.consentSelections.invitationReplyWhatsApp
+      ? { Consent_WA_Operational: true as const }
+      : {}),
+    ...(e.consentSelections.emailMarketing ? { Consent_Email_Marketing: true as const } : {}),
+    ...(e.consentSelections.whatsAppMarketing ? { Consent_WA_Marketing: true as const } : {}),
     Consent_Captured_At: toZohoDateTime(e.consentCapturedAtIso) || undefined,
     Consent_Source: fit(e.consentSource, LIMITS.text255),
     Consent_Wording_Version: fit(e.consentWordingVersion, LIMITS.text120),

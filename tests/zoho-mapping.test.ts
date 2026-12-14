@@ -12,8 +12,8 @@ import assert from "node:assert/strict";
 import { validateEnquiry } from "../src/lib/enquiry/validate.ts";
 import { toZohoLead } from "../src/lib/zoho/mapping.ts";
 import {
-  CONSENT_SOURCE,
-  CONSENT_WORDING_VERSION,
+  CONSENT_SOURCES,
+  CONSENT_WORDING_VERSIONS,
   INQUIRY_TYPES,
   type NormalisedEnquiry,
 } from "../src/lib/enquiry/types.ts";
@@ -174,7 +174,7 @@ describe("purpose separation", () => {
   test("NEVER writes the four CRM-owned V2 fields, for any form or intent", () => {
     const records = [
       lead(),
-      lead({ formType: "portal-interest" }),
+      lead({ formType: "portal-interest", invitationReplyEmail: true }),
       lead({ inquiryType: "portal-help" }),
       lead({ serviceKey: "full-arch-stackable" }),
     ];
@@ -193,19 +193,21 @@ describe("purpose separation", () => {
 });
 
 describe("consent reaches the CRM as three independent flags", () => {
-  test("nothing ticked → all three false, legacy Consent still true", () => {
-    const record = lead();
-    assert.equal(record.Consent_WA_Operational, false);
-    assert.equal(record.Consent_Email_Marketing, false);
-    assert.equal(record.Consent_WA_Marketing, false);
-    assert.equal(record.Consent, true, "legacy processing consent is preserved for compatibility");
+  test("nothing ticked → every channel field is OMITTED, legacy Consent still true", () => {
+    // Writing `false` would revoke a grant given through another surface once a
+    // returning person's row is merged onto their canonical record.
+    const r = lead() as unknown as Record<string, unknown>;
+    assert.ok(!("Consent_WA_Operational" in r), "absent, not false");
+    assert.ok(!("Consent_Email_Marketing" in r), "absent, not false");
+    assert.ok(!("Consent_WA_Marketing" in r), "absent, not false");
+    assert.equal(r.Consent, true, "legacy processing consent is preserved for compatibility");
   });
 
-  test("one ticked → only that flag is true", () => {
-    const record = lead({ consentWhatsAppMarketing: true });
+  test("one ticked → that flag is true and the others are omitted", () => {
+    const record = lead({ consentWhatsAppMarketing: true }) as unknown as Record<string, unknown>;
     assert.equal(record.Consent_WA_Marketing, true);
-    assert.equal(record.Consent_Email_Marketing, false);
-    assert.equal(record.Consent_WA_Operational, false);
+    assert.ok(!("Consent_Email_Marketing" in record), "ungranted: omitted, not false");
+    assert.ok(!("Consent_WA_Operational" in record), "ungranted: omitted, not false");
   });
 
   test("captured-at is a Zoho-safe datetime", () => {
@@ -215,8 +217,8 @@ describe("consent reaches the CRM as three independent flags", () => {
 
   test("source and wording version are stored in their own fields", () => {
     const record = lead();
-    assert.equal(record.Consent_Source, CONSENT_SOURCE);
-    assert.equal(record.Consent_Wording_Version, CONSENT_WORDING_VERSION);
+    assert.equal(record.Consent_Source, CONSENT_SOURCES.enquiry);
+    assert.equal(record.Consent_Wording_Version, CONSENT_WORDING_VERSIONS.enquiry);
     assert.ok(
       !(record.Consent_Source as string).includes("@"),
       "the version must no longer be smuggled into the source value",
@@ -312,7 +314,7 @@ describe("spam indicators are retained but never block", () => {
 
 describe("Case Portal pre-launch interest", () => {
   const portal = (over: Record<string, unknown> = {}) =>
-    lead({ formType: "portal-interest", pageSource: "/case-portal/", message: "", ...over });
+    lead({ formType: "portal-interest", pageSource: "/case-portal/", message: "", invitationReplyEmail: true, ...over });
 
   test("sends the agreed acquisition facts", () => {
     const record = portal();
@@ -343,12 +345,22 @@ describe("Case Portal pre-launch interest", () => {
     assert.ok(!/Summary:/.test(portal().Description));
   });
 
-  test("carries consent exactly as ticked", () => {
-    const record = portal({ consentEmailMarketing: true });
-    assert.equal(record.Consent_Email_Marketing, true);
-    assert.equal(record.Consent_WA_Marketing, false);
-    assert.equal(record.Consent_WA_Operational, false);
-    assert.equal(record.Consent, true);
+  test("an invitation request NEVER establishes promotional permission", () => {
+    // GREV-06B: the invitation route captures no promotional choice, and a
+    // promotional flag injected by a client is refused rather than honoured.
+    const record = portal({
+      consentEmailMarketing: true,
+      consentWhatsAppMarketing: true,
+    }) as unknown as Record<string, unknown>;
+    assert.ok(!("Consent_Email_Marketing" in record), "no promotional email permission");
+    assert.ok(!("Consent_WA_Marketing" in record), "no promotional WhatsApp permission");
+    assert.equal(record.Consent, true, "processing the request is unaffected");
+  });
+
+  test("the WhatsApp reply permission maps to the operational flag only", () => {
+    const record = portal({ invitationReplyWhatsApp: true }) as unknown as Record<string, unknown>;
+    assert.equal(record.Consent_WA_Operational, true, "a reply about this request");
+    assert.ok(!("Consent_WA_Marketing" in record), "never a marketing flag");
   });
 
   test("carries no service intent", () => {

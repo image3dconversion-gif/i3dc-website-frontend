@@ -126,7 +126,7 @@ describe("routing signals other than message text are unchanged", () => {
 
 describe("isolation of the other two contracts is preserved", () => {
   test("portal launch interest is unaffected", () => {
-    const record = lead({ formType: "portal-interest", pageSource: "/case-portal/", message: "" });
+    const record = lead({ formType: "portal-interest", pageSource: "/case-portal/", message: "", invitationReplyEmail: true });
     assert.equal(record.Inquiry_Type, "General Enquiry");
     assert.equal(record.Inquiry_Category, "Portal-Routed");
     assert.equal(record.Page_Submitted_From, "/case-portal/");

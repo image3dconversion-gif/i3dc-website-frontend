@@ -9,7 +9,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { validateEnquiry } from "../src/lib/enquiry/validate.ts";
-import { CONSENT_SOURCE, CONSENT_WORDING_VERSION } from "../src/lib/enquiry/types.ts";
+import { CONSENT_SOURCES, CONSENT_WORDING_VERSIONS } from "../src/lib/enquiry/types.ts";
 
 const AT = "2026-08-26T10:00:00.000Z";
 
@@ -88,6 +88,9 @@ describe("each permission is independent", () => {
     );
     assert.deepEqual(v.consentSelections, {
       processing: true,
+      // Reply permissions belong to the invitation route and stay false here.
+      invitationReplyEmail: false,
+      invitationReplyWhatsApp: false,
       operationalWhatsApp: true,
       emailMarketing: true,
       whatsAppMarketing: true,
@@ -104,8 +107,8 @@ describe("each permission is independent", () => {
 describe("consent provenance is auditable and server-controlled", () => {
   test("records source and wording version as separate values", () => {
     const v = ok(base());
-    assert.equal(v.consentSource, CONSENT_SOURCE);
-    assert.equal(v.consentWordingVersion, CONSENT_WORDING_VERSION);
+    assert.equal(v.consentSource, CONSENT_SOURCES.enquiry);
+    assert.equal(v.consentWordingVersion, CONSENT_WORDING_VERSIONS.enquiry);
   });
 
   test("timestamp comes from the server clock, not the client", () => {
@@ -115,7 +118,7 @@ describe("consent provenance is auditable and server-controlled", () => {
 
   test("source and version cannot be overridden by the client", () => {
     const v = ok(base({ consentSource: "attacker-supplied", consentWordingVersion: "9.9" }));
-    assert.equal(v.consentSource, CONSENT_SOURCE);
-    assert.equal(v.consentWordingVersion, CONSENT_WORDING_VERSION);
+    assert.equal(v.consentSource, CONSENT_SOURCES.enquiry);
+    assert.equal(v.consentWordingVersion, CONSENT_WORDING_VERSIONS.enquiry);
   });
 });

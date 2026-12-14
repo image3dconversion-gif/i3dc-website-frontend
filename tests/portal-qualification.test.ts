@@ -60,7 +60,7 @@ test("intake maps validated labels and ISO-2, preserves provenance and permissio
   assert.equal(record.Automation_Test, false);
   assert.equal(record.Consent, true);
   assert.equal(record.Consent_WA_Operational, true);
-  assert.equal(record.Consent_Email_Marketing, false);
+  assert.equal(Object.hasOwn(record, "Consent_Email_Marketing"), false, "ungranted: omitted");
   assert.equal(record.Consent_WA_Marketing, true);
   assert.equal(record.Existing_Customer, true);
   assert.equal(record.UTM_Campaign, "campaign");
@@ -84,7 +84,7 @@ for (const [field, value] of [
 }
 
 test("Portal request keeps its original mapping and ignores injected qualification intake", () => {
-  const result = validate({ formType: "portal-interest", pageSource: "/case-portal/" });
+  const result = validate({ formType: "portal-interest", pageSource: "/case-portal/", invitationReplyEmail: true });
   assert.ok(result.value);
   const record = toZohoLead(result.value);
   assert.equal(Object.hasOwn(record, "Portal_Qualification_Status"), false);

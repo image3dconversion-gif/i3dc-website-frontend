@@ -38,7 +38,7 @@ function enquiry(over: Record<string, unknown> = {}): NormalisedEnquiry {
 }
 
 const invitation = (over: Record<string, unknown> = {}) =>
-  enquiry({ formType: "portal-interest", message: "", pageSource: "/case-portal/", ...over });
+  enquiry({ formType: "portal-interest", message: "", pageSource: "/case-portal/", invitationReplyEmail: true, ...over });
 
 const decide = (e: NormalisedEnquiry, over: Partial<Parameters<typeof decideMetaLead>[0]> = {}) =>
   decideMetaLead({ enquiry: e, sourceUrl: DISCUSS_URL, submit: ACCEPTED, synthetic: false, testEvents: false, ...over });

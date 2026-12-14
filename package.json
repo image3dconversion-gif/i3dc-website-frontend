@@ -10,7 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/ts-resolve.mjs --test \"tests/**/*.test.ts\"",
-    "test:browser": "node tests/browser/soft-navigation.mjs && node tests/browser/meta-tracking.mjs",
+    "test:browser": "node tests/browser/soft-navigation.mjs && node tests/browser/meta-tracking.mjs && node tests/browser/grev06b-forms.mjs",
     "test:bundle": "node tests/build/meta-bundle-audit.mjs"
   },
   "dependencies": {

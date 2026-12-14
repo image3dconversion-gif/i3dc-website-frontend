@@ -330,7 +330,9 @@ async function fillInvitation(page, { email = EMAIL } = {}) {
   await page.type("#pi-org", "ZZ Meta Clinic");
   await page.type("#pi-email", email);
   await domClick(page, 'form#notify input[name="consent"]');
-  await domClick(page, 'form#notify input[name="consentEmailMarketing"]');
+  // GREV-06B: the invitation route captures a request-specific REPLY permission,
+  // never a promotional one.
+  await domClick(page, 'form#notify input[name="invitationReplyEmail"]');
 }
 const submitInvitation = (page) => domClick(page, 'form#notify button[type="submit"]');
 

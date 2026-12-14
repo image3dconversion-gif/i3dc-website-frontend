@@ -84,7 +84,63 @@ export const SOURCE_WEBSITE = "https://image3dconversion.com" as const;
  * never edit the wording without bumping it, or older consents become
  * unauditable.
  */
-export const CONSENT_SOURCE = "i3dc-website-form" as const;
+/**
+ * LEGACY provenance, retained for audit only. Records created before GREV-06B
+ * carry these exact values and MUST keep them: there is no backfill, and the
+ * CRM's legacy screening gate still matches them literally.
+ */
+export const LEGACY_CONSENT_SOURCE = "i3dc-website-form" as const;
+
+/**
+ * Source-specific consent provenance (GREV-06B, per the GREV-05 CRM contract).
+ *
+ * An invitation request and a service enquiry are different communication
+ * purposes, so they must never share a provenance. Both values are resolved
+ * SERVER-SIDE from the resolved formType — never from a client-supplied URL or
+ * source claim. Both CRM fields are free text (`Consent_Source` text(255),
+ * `Consent_Wording_Version` text(120); neither is a picklist, verified against
+ * live Leads metadata), so a new value cannot be rejected on create.
+ */
+export const CONSENT_SOURCES: Record<FormType, string> = {
+  enquiry: "service",
+  "portal-interest": "portal-invite",
+};
+
+/**
+ * Wording version per surface. Bump the SPECIFIC surface whenever its own
+ * on-page wording changes — never edit wording without bumping it, or stored
+ * consents become unauditable.
+ */
+export const CONSENT_WORDING_VERSIONS: Record<FormType, string> = {
+  enquiry: "i3dc-service-v1",
+  "portal-interest": "i3dc-invite-v1",
+};
+
+/**
+ * Voluntary professional interests (the GREV-05 I3DC set: planning, guides, fp,
+ * full_arch, workflows, labs, portal).
+ *
+ * Only the KEY crosses the wire; the server maps it to the controlled label, so
+ * a client cannot inject arbitrary text. Interests are recorded as evidence in
+ * the Description and are deliberately NOT written to `Service_Interest` /
+ * `Workflow_Interest`: those are single-value picklists and cannot hold a
+ * many-to-many interest history. That persistence gap is reported for separate
+ * review rather than worked around.
+ */
+export const PROFESSIONAL_INTERESTS = {
+  planning: "Digital implant planning",
+  guides: "Surgical guide services",
+  "full-arch": "Full-arch solutions",
+  fp: "FP1 and FP3 restorative planning",
+  workflows: "Digital practice workflows",
+  labs: "Laboratory collaboration",
+  portal: "I3DC Case Portal",
+} as const;
+
+export type ProfessionalInterestKey = keyof typeof PROFESSIONAL_INTERESTS;
+export const PROFESSIONAL_INTEREST_KEYS = Object.keys(
+  PROFESSIONAL_INTERESTS,
+) as ProfessionalInterestKey[];
 /**
  * Bumped from 2026-08-26.v1: the Case Portal interest form adds new consent
  * wording, so consents captured from this build must be auditable against a
@@ -96,7 +152,7 @@ export const CONSENT_SOURCE = "i3dc-website-form" as const;
  * wording and must stay auditable as such. Field type is text(120), not a
  * picklist, so a new value cannot be rejected on create.
  */
-export const CONSENT_WORDING_VERSION = "2026-09-22.v3" as const;
+export const LEGACY_CONSENT_WORDING_VERSION = "2026-09-22.v3" as const;
 
 /*
  * DELIBERATELY NOT DEFINED HERE — the CRM owns this state, not the website.
@@ -227,7 +283,16 @@ export interface Attribution {
  */
 export interface ConsentSelections {
   processing: boolean;
+  /**
+   * Request-specific reply permissions for the Case Portal invitation route.
+   * They authorise a reply to THIS request and are never subscription
+   * evidence: no promotional permission may be derived from them.
+   */
+  invitationReplyEmail: boolean;
+  invitationReplyWhatsApp: boolean;
+  /** Operational messages about this enquiry. Not promotional. */
   operationalWhatsApp: boolean;
+  /** Promotional. Granted only by an explicit, unticked-by-default choice. */
   emailMarketing: boolean;
   whatsAppMarketing: boolean;
 }
@@ -272,6 +337,14 @@ export interface EnquiryPayload {
   /** Optional, unticked by default: marketing WhatsApp. */
   consentWhatsAppMarketing?: boolean;
   /**
+   * Case Portal invitation route only: permission to REPLY to this request.
+   * Never subscription evidence — see ConsentSelections.
+   */
+  invitationReplyEmail?: boolean;
+  invitationReplyWhatsApp?: boolean;
+  /** Optional voluntary interest KEYS (see PROFESSIONAL_INTERESTS). */
+  professionalInterests?: string[];
+  /**
    * Which service card the visitor chose. Only the KEY crosses the wire; the
    * server maps it to picklist values, so a client cannot inject a CRM value.
    */
@@ -305,9 +378,11 @@ export interface NormalisedEnquiry
   consentSelections: ConsentSelections;
   /** Server clock at receipt — the auditable moment consent was captured. */
   consentCapturedAtIso: string;
-  /** Controlled provenance: `i3dc-website-form@<wording-version>`. */
+  /** Source-specific provenance, resolved server-side from formType. */
   consentSource: string;
-  consentWordingVersion: typeof CONSENT_WORDING_VERSION;
+  consentWordingVersion: string;
+  /** Voluntary professional interests, resolved to controlled labels. */
+  professionalInterests: string[];
   /** Resolved once, server-side, from `serviceKey` then the page path. */
   serviceIntent: ServiceIntent;
   /**
