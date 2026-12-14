@@ -13,7 +13,7 @@ const sections: { h: string; p: string[]; id?: string }[] = [
   {
     h: "1. About this notice",
     p: [
-      "This notice explains how Image3DConversion (“we”, “us”, “I3DC”) handles information collected through this public website and in the course of providing our digital dental workflow services. Image3DConversion provides digital implant planning, surgical guide design, radiology and reporting support, digital design and production support, and related services to dental professionals and authorised workflow partners.",
+      "This notice explains how Image3DConversion (“we”, “us”, “I3DC”) handles information collected through this public website, through Image3DConversion enquiry forms on Facebook and Instagram, and in the course of providing our digital dental workflow services. Image3DConversion provides digital implant planning, surgical guide design, radiology and reporting support, digital design and production support, and related services to dental professionals and authorised workflow partners.",
     ],
   },
   {
@@ -22,6 +22,7 @@ const sections: { h: string; p: string[]; id?: string }[] = [
       "When you submit the website enquiry form, we collect the details you provide — such as your name, clinic or organisation, email, mobile/WhatsApp number, enquiry type, your message, and your consent to be contacted.",
       "We may also collect limited technical information (such as basic usage and analytics data) to operate and improve the website.",
       "Case files and clinical records needed to deliver a service are submitted and handled only through the authenticated I3DC Case Portal — not through this public website.",
+      "If you complete an Image3DConversion enquiry form on Facebook or Instagram, you give your answers to Meta, and Meta makes them available to us. These are your name, clinic, city, work email, mobile/WhatsApp number, professional role, practice type, approximate monthly full-arch case volume, the type of support you need and when you need it. We store these in our customer-relationship system and use them to respond to your enquiry. Please do not include patient-identifying information or clinical details in those forms. Meta collects this information in the first instance and handles it under its own terms, not on our behalf. This is separate from the advertising measurement described in section 6, which applies only to this website.",
     ],
   },
   {
@@ -31,15 +32,15 @@ const sections: { h: string; p: string[]; id?: string }[] = [
     ],
   },
   {
-    h: "4. No patient data on the public website",
+    h: "4. No patient data in our enquiry forms",
     p: [
-      "The public enquiry form is for general, portal, service-information and collaboration enquiries only. Please do not include patient-identifying information, clinical details, or files (for example DICOM, STL or CBCT) in the public form. Case-specific work is handled in the Case Portal.",
+      "Our public enquiry forms — on this website and on Facebook or Instagram — are for general, portal, service-information and collaboration enquiries only. Please do not include patient-identifying information, clinical details, or files (for example DICOM, STL or CBCT) in them. Case-specific work is handled in the Case Portal.",
     ],
   },
   {
     h: "5. Sharing and service providers",
     p: [
-      "We use trusted service providers to operate our business — for example customer-relationship and communication tools — and they process information on our behalf for those purposes. Where you allow advertising measurement, Meta also receives the information described in section 6. We do not sell personal information.",
+      "We use trusted service providers to operate our business — for example customer-relationship and communication tools — and they process information on our behalf for those purposes. Where you allow advertising measurement, Meta also receives the information described in section 6. Where you send us an enquiry through Facebook or Instagram, Meta is the source of that information rather than a provider acting for us, as described in section 2. We do not sell personal information.",
     ],
   },
   {
@@ -62,7 +63,7 @@ const sections: { h: string; p: string[]; id?: string }[] = [
   {
     h: "8. Your choices",
     p: [
-      "You may contact us to ask about the information we hold about you, to update it, or to request its deletion, subject to applicable law and any records we must retain. Where we contact you about an enquiry, we rely on the consent you provide when submitting the form.",
+      "You may contact us to ask about the information we hold about you, to update it, or to request its deletion, subject to applicable law and any records we must retain. Where we contact you about an enquiry, we rely on the consent you provide when submitting the form, on this website or on Facebook or Instagram.",
     ],
   },
   {
@@ -91,7 +92,7 @@ export default function Page() {
       />
       <Section width="narrow" aria-labelledby="privacy-h">
         <h2 id="privacy-h" className="sr-only">Privacy Notice</h2>
-        <p className="text-sm text-muted">Last updated: November 2026</p>
+        <p className="text-sm text-muted">Last updated: December 2026</p>
         <div className="mt-8 space-y-10">
           {sections.map((s) => (
             <div key={s.h} id={s.id} className={s.id ? "scroll-mt-24" : undefined}>
