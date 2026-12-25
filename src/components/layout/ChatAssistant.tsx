@@ -8,8 +8,10 @@ import {
   loadSalesIq,
   openChatWindow,
   recordAction,
+  showSalesIqButton,
   startTracking,
   stopTracking,
+  WIDGET_DRAWN_EVENT,
 } from "@/lib/salesiq/client";
 import {
   readVisitConsent,
@@ -41,19 +43,23 @@ function claimPrompt(): boolean {
 /** The advertising-measurement banner is open. One question at a time. */
 const bannerOpen = () => document.querySelector('section[aria-label="Advertising measurement choice"]') !== null;
 
-/** True when a link, button or field lies under the launcher. Sampled finely enough to catch a small link. */
+/** True when a link, button or field lies under the box. Sampled finely enough to catch a small link. */
 const SAMPLE_PX = 12;
-function coversControl(launcher: HTMLElement): boolean {
-  const b = launcher.getBoundingClientRect();
+function coversControl(b: DOMRect, own: Element | null): boolean {
   for (let x = b.left + 1; x < b.right; x += SAMPLE_PX) {
     for (let y = b.top + 1; y < b.bottom; y += SAMPLE_PX) {
       for (const el of document.elementsFromPoint(x, y)) {
-        if (!launcher.parentElement?.contains(el) && el.closest("a, button, input, select, textarea, label")) return true;
+        if (!own?.contains(el) && el.closest("a, button, input, select, textarea, label")) return true;
       }
     }
   }
   return false;
 }
+
+/** SalesIQ's own button, and the chat window it opens. Full-screen with its own close button on a phone. */
+const NATIVE_BUTTON = "zsiq_float";
+const NATIVE_WINDOW = "siq_chatwindow";
+const PHONE = "(max-width: 640px)";
 
 /**
  * The I3DC chat. Rendered by the root layout only while the SalesIQ gate
@@ -166,21 +172,37 @@ export function ChatAssistant({ src }: { src: string }) {
   // Step aside while a button, link or field is underneath.
   useEffect(() => {
     let frame = 0;
+    // Where SalesIQ's button sits; it has no position while hidden.
+    let nativeBox: DOMRect | null = null;
+    const yieldNativeButton = () => {
+      const button = document.getElementById(NATIVE_BUTTON);
+      if (!button || !window.matchMedia(PHONE).matches) return;
+      const box = button.getBoundingClientRect();
+      const shown = box.width > 0;
+      if (shown) nativeBox = box;
+      if (!nativeBox || document.getElementById(NATIVE_WINDOW)?.offsetWidth) return;
+      const covers = coversControl(nativeBox, button.parentElement);
+      if (covers === shown) showSalesIqButton(!covers);
+    };
     const schedule = () => {
       frame ||= window.requestAnimationFrame(() => {
         frame = 0;
-        if (launcher.current) setYielding(coversControl(launcher.current));
+        const own = launcher.current;
+        if (own) setYielding(coversControl(own.getBoundingClientRect(), own.parentElement));
+        else yieldNativeButton();
       });
     };
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    window.addEventListener(WIDGET_DRAWN_EVENT, schedule);
     // A click can close the banner or expand a form without any scrolling.
     document.addEventListener("click", schedule);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener(WIDGET_DRAWN_EVENT, schedule);
       document.removeEventListener("click", schedule);
     };
   }, [pathname, status]);
