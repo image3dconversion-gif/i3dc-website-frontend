@@ -5,7 +5,7 @@
  *
  *  - an invitation request and a service enquiry carry DIFFERENT provenance,
  *    fixed server-side from the resolved form identity;
- *  - a Portal invitation request NEVER establishes promotional permission,
+ *  - a Portal invitation request establishes promotional permission only by its own tick,
  *    even if a client injects one;
  *  - promotional email and promotional WhatsApp are independent, voluntary and
  *    unticked by default;
@@ -74,9 +74,9 @@ const record = (payload: Record<string, unknown>) =>
 describe("source-specific permission provenance", () => {
   test("the two surfaces carry different, contract-named provenance", () => {
     assert.equal(record(service()).Consent_Source, "service");
-    assert.equal(record(service()).Consent_Wording_Version, "i3dc-service-v1");
+    assert.equal(record(service()).Consent_Wording_Version, "i3dc-service-v2");
     assert.equal(record(invitation()).Consent_Source, "portal-invite");
-    assert.equal(record(invitation()).Consent_Wording_Version, "i3dc-invite-v1");
+    assert.equal(record(invitation()).Consent_Wording_Version, "i3dc-invite-v2");
     assert.notEqual(CONSENT_SOURCES.enquiry, CONSENT_SOURCES["portal-interest"]);
     assert.notEqual(
       CONSENT_WORDING_VERSIONS.enquiry,
@@ -86,10 +86,10 @@ describe("source-specific permission provenance", () => {
 
   test("provenance is server-fixed: a client cannot claim another surface", () => {
     const injected = record(
-      service({ consentSource: "portal-invite", consentWordingVersion: "i3dc-invite-v1" }),
+      service({ consentSource: "portal-invite", consentWordingVersion: "i3dc-invite-v2" }),
     );
     assert.equal(injected.Consent_Source, "service");
-    assert.equal(injected.Consent_Wording_Version, "i3dc-service-v1");
+    assert.equal(injected.Consent_Wording_Version, "i3dc-service-v2");
   });
 
   test("an unknown formType falls back to the service contract, never the invitation one", () => {
@@ -110,22 +110,27 @@ describe("source-specific permission provenance", () => {
   });
 });
 
-describe("a Portal invitation request never establishes promotional permission", () => {
-  test("no promotional field is written at all", () => {
+describe("a Portal invitation request keeps promotion optional", () => {
+  test("unticked: no promotional field, and the request is still accepted", () => {
     const r = record(invitation());
     assert.ok(!("Consent_Email_Marketing" in r));
     assert.ok(!("Consent_WA_Marketing" in r));
+    assert.equal(r.Consent, true);
   });
 
-  test("an injected promotional flag is refused, not honoured", () => {
-    const r = record(
-      invitation({ consentEmailMarketing: true, consentWhatsAppMarketing: true }),
-    );
-    assert.ok(!("Consent_Email_Marketing" in r), "browser assertions are not evidence");
+  test("each ticked choice is recorded on its own", () => {
+    const email = record(invitation({ consentEmailMarketing: true }));
+    assert.equal(email.Consent_Email_Marketing, true);
+    assert.ok(!("Consent_WA_Marketing" in email));
+    const wa = record(invitation({ consentWhatsAppMarketing: true }));
+    assert.equal(wa.Consent_WA_Marketing, true);
+    assert.ok(!("Consent_Email_Marketing" in wa));
+  });
+
+  test("only an explicit true counts, and a reply permission never does", () => {
+    const r = record(invitation({ consentEmailMarketing: "on", invitationReplyWhatsApp: true }));
+    assert.ok(!("Consent_Email_Marketing" in r));
     assert.ok(!("Consent_WA_Marketing" in r));
-    const v = value(invitation({ consentEmailMarketing: true }));
-    assert.equal(v.consentSelections.emailMarketing, false);
-    assert.equal(v.consentSelections.whatsAppMarketing, false);
   });
 
   test("the reply permissions are recorded, and marked as non-promotional", () => {
@@ -134,7 +139,7 @@ describe("a Portal invitation request never establishes promotional permission",
     assert.equal(v.consentSelections.invitationReplyWhatsApp, true);
     const r = record(invitation({ invitationReplyWhatsApp: true }));
     assert.equal(r.Consent_WA_Operational, true, "a reply about this request");
-    assert.match(String(r.Description), /Promotional permission:\s+NOT CAPTURED/);
+    assert.match(String(r.Description), /Email marketing:\s+No/);
   });
 
   test("a WhatsApp reply is not requested unless ticked", () => {

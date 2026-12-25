@@ -58,7 +58,7 @@ export function PortalInterestForm() {
         <p className="text-xs font-bold uppercase tracking-wider text-brand">Request received</p>
         <h3 className="mt-2">Thanks — your invitation request is with our team.</h3>
         <p className="mt-3 text-sm text-ink">
-          We review each request and reply by email with the next step. Nothing else.
+          We review each request and reply by email with the next step.
         </p>
         <p className="mt-4 text-sm text-ink">
           If you have a case to discuss in the meantime,{" "}
@@ -93,11 +93,12 @@ export function PortalInterestForm() {
       email: String(fd.get("email") || ""),
       message: "",
       consent: fd.get("consent") === "on",
-      // Request-specific REPLY permissions, each earned by its own tick. This
-      // route sends no promotional field: an invitation request must never
-      // establish promotional permission.
+      // Request-specific REPLY permissions, each earned by its own tick.
       invitationReplyEmail: fd.get("invitationReplyEmail") === "on",
       invitationReplyWhatsApp: fd.get("invitationReplyWhatsApp") === "on",
+      // Promotional choices: optional, unticked, and never a condition of access.
+      consentEmailMarketing: fd.get("consentEmailMarketing") === "on",
+      consentWhatsAppMarketing: fd.get("consentWhatsAppMarketing") === "on",
       companyWebsite: String(fd.get("companyWebsite") || ""), // honeypot
       pageSource: "/case-portal/",
       utm: meta.utm,
@@ -223,9 +224,24 @@ export function PortalInterestForm() {
           <span>Also reply on WhatsApp about this request (optional).</span>
         </label>
         <p className="text-xs text-muted">
-          These cover our reply to this request only. Requesting an invitation does
-          not sign you up for marketing, and we will not add you to any mailing list.
+          These cover our reply to this request only.
         </p>
+        <p className="pt-2 text-sm font-semibold text-heading">Optional: I3DC updates</p>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" name="consentEmailMarketing" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
+          <span>
+            Email me practice tips, service updates and invitations to discuss services: up to four
+            in the first week, then occasionally. I can unsubscribe at any time.
+          </span>
+        </label>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input type="checkbox" name="consentWhatsAppMarketing" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
+          <span>
+            Send me the same on WhatsApp: up to four messages in the first week, then occasionally.
+            I can reply STOP at any time.
+          </span>
+        </label>
+        <p className="text-xs text-muted">Your invitation request does not depend on these choices.</p>
       </div>
 
       <button

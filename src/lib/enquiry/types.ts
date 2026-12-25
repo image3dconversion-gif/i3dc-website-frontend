@@ -112,8 +112,11 @@ export const CONSENT_SOURCES: Record<FormType, string> = {
  * consents become unauditable.
  */
 export const CONSENT_WORDING_VERSIONS: Record<FormType, string> = {
-  enquiry: "i3dc-service-v1",
-  "portal-interest": "i3dc-invite-v1",
+  // v2 names the first-week follow-up series. v1 ("occasional" updates) stays valid
+  // for the records that carry it; there is no backfill.
+  enquiry: "i3dc-service-v2",
+  // v2 adds two optional promotional choices; v1 captured none.
+  "portal-interest": "i3dc-invite-v2",
 };
 
 /**

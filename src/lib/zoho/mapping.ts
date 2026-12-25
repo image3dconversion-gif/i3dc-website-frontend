@@ -168,17 +168,14 @@ function buildDescription(e: NormalisedEnquiry, portalRouted: boolean): string {
     "Permissions (each ticked separately; unticked = refused):",
     `  Processing this ${portalInterest ? "request" : "enquiry"}: ${yesNo(e.consentSelections.processing)}`,
     // Invitation replies are request-specific and are NEVER subscription
-    // evidence. The route captures no promotional choice, so the Description
-    // states that explicitly rather than leaving it to be inferred.
+    // evidence. The promotional choices are listed separately below.
     portalInterest &&
       `  Reply by email (this request):    ${yesNo(e.consentSelections.invitationReplyEmail)}`,
     portalInterest &&
       `  Reply on WhatsApp (this request): ${yesNo(e.consentSelections.invitationReplyWhatsApp)}`,
-    portalInterest &&
-      "  Promotional permission:           NOT CAPTURED on the invitation route.",
     !portalInterest && `  Operational WhatsApp:    ${yesNo(e.consentSelections.operationalWhatsApp)}`,
-    !portalInterest && `  Email marketing:         ${yesNo(e.consentSelections.emailMarketing)}`,
-    !portalInterest && `  WhatsApp marketing:      ${yesNo(e.consentSelections.whatsAppMarketing)}`,
+    `  Email marketing:         ${yesNo(e.consentSelections.emailMarketing)}`,
+    `  WhatsApp marketing:      ${yesNo(e.consentSelections.whatsAppMarketing)}`,
     `  Captured at: ${e.consentCapturedAtIso} · Source: ${e.consentSource} · Wording: ${e.consentWordingVersion}`,
     // The only durable record of a many-to-many interest selection: the CRM has
     // no field that can hold it (reported as a persistence gap, not invented).
@@ -281,8 +278,7 @@ export function toZohoLead(e: NormalisedEnquiry): ZohoLeadRecord {
     // gave through another surface. Per the CRM contract: "Do not overwrite a
     // previous grant with false merely because a field was absent."
     //
-    // The invitation route therefore writes NO promotional field at all. Its
-    // WhatsApp reply permission maps to the OPERATIONAL flag — a reply about
+    // The invitation route's WhatsApp reply permission maps to the OPERATIONAL flag — a reply about
     // this request — and never to a marketing flag.
     ...(e.consentSelections.operationalWhatsApp || e.consentSelections.invitationReplyWhatsApp
       ? { Consent_WA_Operational: true as const }

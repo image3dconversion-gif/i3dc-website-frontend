@@ -195,8 +195,7 @@ export function validateEnquiry(
 
   // The invitation route replies by email, so that reply permission is required
   // here — exactly as the live form already requires it. It is a REPLY
-  // permission, never promotional: declining promotion cannot block a request,
-  // because this route captures no promotional choice at all.
+  // permission, never promotional: declining promotion never blocks a request.
   if (isPortalInterest && body.invitationReplyEmail !== true) {
     errors.invitationReplyEmail = "Please confirm we may reply to this request by email.";
   }
@@ -225,19 +224,16 @@ export function validateEnquiry(
   // An unticked box is a refusal, a missing key is an unticked box, and only an
   // explicit `true` grants anything — never inherit permission from `consent`.
   //
-  // The two families are mutually exclusive by ROUTE, enforced here on the
-  // server rather than trusted from the browser:
-  //   • invitation route  → reply permissions only, no promotional capture
-  //   • service route     → operational + promotional choices
-  // A promotional flag arriving from the invitation form is therefore refused,
-  // not honoured: no browser-supplied assertion counts as verification.
+  // Reply permissions belong to the invitation route and the operational choice to
+  // the service route, enforced here. Both routes offer the optional promotional
+  // choices; a reply permission is never read as one.
   const consentSelections: ConsentSelections = {
     processing: true,
     invitationReplyEmail: isPortalInterest && optIn(body.invitationReplyEmail),
     invitationReplyWhatsApp: isPortalInterest && optIn(body.invitationReplyWhatsApp),
     operationalWhatsApp: !isPortalInterest && optIn(body.consentWhatsAppOperational),
-    emailMarketing: !isPortalInterest && optIn(body.consentEmailMarketing),
-    whatsAppMarketing: !isPortalInterest && optIn(body.consentWhatsAppMarketing),
+    emailMarketing: optIn(body.consentEmailMarketing),
+    whatsAppMarketing: optIn(body.consentWhatsAppMarketing),
   };
 
   // Voluntary interests: controlled labels only, never client text, de-duplicated,

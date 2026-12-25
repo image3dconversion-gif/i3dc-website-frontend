@@ -345,13 +345,8 @@ describe("Case Portal pre-launch interest", () => {
     assert.ok(!/Summary:/.test(portal().Description));
   });
 
-  test("an invitation request NEVER establishes promotional permission", () => {
-    // GREV-06B: the invitation route captures no promotional choice, and a
-    // promotional flag injected by a client is refused rather than honoured.
-    const record = portal({
-      consentEmailMarketing: true,
-      consentWhatsAppMarketing: true,
-    }) as unknown as Record<string, unknown>;
+  test("an invitation request without the optional ticks grants no promotion", () => {
+    const record = portal() as unknown as Record<string, unknown>;
     assert.ok(!("Consent_Email_Marketing" in record), "no promotional email permission");
     assert.ok(!("Consent_WA_Marketing" in record), "no promotional WhatsApp permission");
     assert.equal(record.Consent, true, "processing the request is unaffected");

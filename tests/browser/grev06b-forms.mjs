@@ -192,7 +192,7 @@ async function fillService(page) {
         const r = creates.at(-1) ?? {};
         check("C service enquiry reaches the CRM", creates.length === before + 1);
         check("C provenance is the service surface",
-          r.Consent_Source === "service" && r.Consent_Wording_Version === "i3dc-service-v1",
+          r.Consent_Source === "service" && r.Consent_Wording_Version === "i3dc-service-v2",
           `${r.Consent_Source} / ${r.Consent_Wording_Version}`);
         check("C the granted promotional email is recorded", r.Consent_Email_Marketing === true);
         check("C ungranted promotional WhatsApp is OMITTED, not false",
@@ -223,7 +223,7 @@ async function fillService(page) {
         const r = creates.at(-1) ?? {};
         check("D invitation request reaches the CRM", creates.length === before + 1);
         check("D provenance is the invitation surface",
-          r.Consent_Source === "portal-invite" && r.Consent_Wording_Version === "i3dc-invite-v1",
+          r.Consent_Source === "portal-invite" && r.Consent_Wording_Version === "i3dc-invite-v2",
           `${r.Consent_Source} / ${r.Consent_Wording_Version}`);
         check("D NO promotional email permission is established",
           !("Consent_Email_Marketing" in r), JSON.stringify(r.Consent_Email_Marketing));
@@ -231,11 +231,30 @@ async function fillService(page) {
           !("Consent_WA_Marketing" in r), JSON.stringify(r.Consent_WA_Marketing));
         check("D the WhatsApp reply maps to the operational flag only",
           r.Consent_WA_Operational === true);
-        check("D the Description states promotion was not captured",
-          /Promotional permission:\s+NOT CAPTURED/.test(r.Description || ""));
+        check("D the Description records promotion as refused",
+          /Email marketing:\s+No/.test(r.Description || ""));
         check("D invitation routing is unchanged",
           r.Inquiry_Category === "Portal-Routed" && r.Page_Submitted_From === "/case-portal/",
           r.Inquiry_Category);
+        await page.close();
+      }
+
+      // ── D2. the optional invitation choice is recorded when ticked ──────
+      {
+        const page = await newPage(browser);
+        await page.goto(`${base}/case-portal/`, { waitUntil: "networkidle0" });
+        check("D2 promotional boxes start unticked", await page.$$eval(
+          'form#notify input[name^="consent"][name$="Marketing"]', (e) => e.length === 2 && e.every((x) => !x.checked)));
+        await page.type("#pi-name", NAME);
+        await page.type("#pi-email", EMAIL);
+        for (const n of ["consent", "invitationReplyEmail", "consentEmailMarketing"])
+          await page.$eval(`form#notify input[name="${n}"]`, (el) => el.click());
+        const before = creates.length;
+        await page.$eval('form#notify button[type="submit"]', (el) => el.click());
+        for (let i = 0; i < 60 && creates.length === before; i++) await sleep(250);
+        const r = creates.length > before ? creates.at(-1) : {};
+        check("D2 only the ticked promotional choice is recorded",
+          r.Consent_Email_Marketing === true && !("Consent_WA_Marketing" in r));
         await page.close();
       }
 

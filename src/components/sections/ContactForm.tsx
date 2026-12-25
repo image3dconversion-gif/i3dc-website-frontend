@@ -387,7 +387,7 @@ export function ContactForm({
               name="consentEmailMarketing"
               className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40"
             />
-            <span>Email me occasional workflow guidance and service updates.</span>
+            <span>Email me practice tips, service updates and invitations to discuss services: up to four in the first week, then occasionally. I can unsubscribe at any time.</span>
           </label>
           <label className="flex items-start gap-2 text-sm text-ink">
             <input
@@ -395,7 +395,7 @@ export function ContactForm({
               name="consentWhatsAppMarketing"
               className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40"
             />
-            <span>Send me occasional updates on WhatsApp.</span>
+            <span>Send me the same on WhatsApp: up to four messages in the first week, then occasionally. I can reply STOP at any time.</span>
           </label>
         </div>
 
