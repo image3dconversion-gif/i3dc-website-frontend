@@ -7,6 +7,8 @@ import { img } from "@/content/images";
 import { getSiteSettings, getFooterSettings } from "@/content/source";
 import { resolveBrowserPixelId } from "@/lib/meta/config";
 import { MeasurementPreferencesLink } from "@/components/layout/MeasurementConsent";
+import { resolveSalesIqSrc } from "@/lib/salesiq/config";
+import { ChatPreferencesLink } from "@/components/layout/ChatAssistant";
 
 /**
  * Global footer — "a quiet end, not a second homepage" (Homepage §5).
@@ -80,6 +82,12 @@ export async function Footer() {
               <>
                 {" "}
                 <MeasurementPreferencesLink />
+              </>
+            )}
+            {resolveSalesIqSrc(process.env) && (
+              <>
+                {" "}
+                <ChatPreferencesLink />
               </>
             )}
           </p>
