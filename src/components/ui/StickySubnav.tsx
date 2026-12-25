@@ -46,7 +46,7 @@ export function StickySubnav({ items }: { items: SubnavItem[] }) {
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80"
+      className="sticky top-16 z-40 [body:has(#i3dc-chat)_&]:z-20 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80"
     >
       <Container>
         <ul className="flex gap-1 overflow-x-auto py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

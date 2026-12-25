@@ -3,6 +3,7 @@ import { Section } from "@/components/ui/Section";
 import { PageHero } from "@/components/sections/PageHero";
 import { cta } from "@/content/cta-routes";
 import { contact } from "@/content/site";
+import { resolveSalesIqSrc } from "@/lib/salesiq/config";
 
 export const metadata: Metadata = {
   title: { absolute: "Privacy Notice | Image3DConversion" },
@@ -80,7 +81,20 @@ const sections: { h: string; p: string[]; id?: string }[] = [
   },
 ];
 
+/** Shown only while the chat is live, so the notice and the feature ship together. */
+const chatSection: (typeof sections)[number] = {
+  id: "chat",
+  h: "Website chat",
+  p: [
+    "Our website chat is provided by Zoho SalesIQ, which processes information on our behalf. It uses cookies and similar storage to keep your conversation going. Replies may come from an automated assistant or from our team.",
+    "If you allow it, the chat also loads as you browse and records your visit: the pages you view, how long you spend on them, your approximate location and device, and whether you have visited before. We use this to offer relevant help and to improve our service. If you do not allow it, the chat loads only when you open it and visitor tracking stays off. You can change your answer at any time with “Chat preferences” at the foot of any page.",
+    "We receive what you write in the chat and any contact details you choose to give, together with the page you were on and the campaign details described in section 6. We use these to answer you and, if you leave contact details, to follow up on your enquiry through our customer-relationship system. We send promotional messages only on the channels you agree to.",
+    "Please do not share patient-identifying information, clinical records, passwords or payment details in the chat. Chat conversations are not sent to Meta.",
+  ],
+};
+
 export default function Page() {
+  const shown = resolveSalesIqSrc(process.env) ? [...sections, chatSection] : sections;
   return (
     <>
       <PageHero
@@ -94,7 +108,7 @@ export default function Page() {
         <h2 id="privacy-h" className="sr-only">Privacy Notice</h2>
         <p className="text-sm text-muted">Last updated: December 2026</p>
         <div className="mt-8 space-y-10">
-          {sections.map((s) => (
+          {shown.map((s) => (
             <div key={s.h} id={s.id} className={s.id ? "scroll-mt-24" : undefined}>
               <h3 className="text-heading">{s.h}</h3>
               {s.p.map((para, i) => (

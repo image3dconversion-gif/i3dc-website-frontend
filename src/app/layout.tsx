@@ -6,8 +6,10 @@ import { Footer } from "@/components/layout/Footer";
 import { AcquisitionCapture } from "@/components/layout/AcquisitionCapture";
 import { MetaPixel } from "@/components/layout/MetaPixel";
 import { MeasurementConsentBanner } from "@/components/layout/MeasurementConsent";
+import { ChatAssistant } from "@/components/layout/ChatAssistant";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { resolveBrowserPixelId } from "@/lib/meta/config";
+import { resolveSalesIqSrc } from "@/lib/salesiq/config";
 import { OrganizationJsonLd, ProfessionalServiceJsonLd } from "@/lib/seo/jsonld";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -66,6 +68,8 @@ export default function RootLayout({
   // Null unless META_TRACKING_ENABLED=true and the Pixel id is exactly the I3DC
   // dataset — and then only the public Pixel id crosses to the browser.
   const metaPixelId = resolveBrowserPixelId(process.env);
+  // SalesIQ chat gate, resolved the same way. Null renders no launcher at all.
+  const salesIqSrc = resolveSalesIqSrc(process.env);
   return (
     <html lang={site.locale} className={`${bricolage.variable} ${lato.variable}`}>
       <body>
@@ -97,6 +101,7 @@ export default function RootLayout({
         <SiteChrome header={<Header />} footer={<Footer />}>
           {children}
         </SiteChrome>
+        {salesIqSrc && <ChatAssistant src={salesIqSrc} />}
       </body>
     </html>
   );
