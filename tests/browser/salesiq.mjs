@@ -25,7 +25,9 @@ const STUB = `(function(){var s=window.$zoho.salesiq;var c=window.__siq=[];
 var log=function(n){return function(v){c.push([n,v])}};
 s.tracking={on:log("tracking.on"),off:log("tracking.off")};
 s.visitor={info:log("visitor.info"),customaction:log("customaction")};
-s.floatwindow={visible:log("floatwindow")};s.privacy={updateCookieConsent:log("cookies")};s.reset=log("reset");
+s.floatwindow={visible:log("floatwindow")};
+var w=document.createElement("div");w.innerHTML='<div id="zsiq_float" style="position:fixed;right:15px;bottom:15px;width:44px;height:44px;z-index:99999"></div>';document.body.appendChild(w);
+s.floatbutton={visible:function(v){c.push(["floatbutton",v]);w.firstChild.style.display=v==="hide"?"none":"block"}};s.privacy={updateCookieConsent:log("cookies")};s.reset=log("reset");
 s.ready();s.afterReady&&s.afterReady();})();`;
 
 let failed = 0;
@@ -204,6 +206,7 @@ async function mobileOverlap() {
   await page.click(consentButton);
   for (const path of ["/discuss-a-case/", "/case-portal/", "/full-arch-stackable-workflow/"]) {
     if (path !== "/discuss-a-case/") await page.goto(BASE + path, { waitUntil: "load" });
+    await sleep(500); // let the page start before measuring it
     const r = await page.evaluate(async (sel) => {
       const frame = () => new Promise((f) => requestAnimationFrame(f));
       const out = { stops: 0, visible: 0, bad: [] };
@@ -231,6 +234,37 @@ async function mobileOverlap() {
   await shot(page, "mobile-page-end");
   await page.focus(launcher);
   check("a hidden launcher is still reachable by keyboard", await page.$eval(launcher, (el) => document.activeElement === el));
+
+  // The same page once SalesIQ has replaced our launcher with its own button.
+  await page.goto(`${BASE}/discuss-a-case/`, { waitUntil: "load" });
+  await sleep(500);
+  await page.evaluate(() => [...document.querySelectorAll("footer button")].find((x) => x.textContent === "Chat preferences").click());
+  await page.waitForSelector("#i3dc-chat .flex button");
+  await clickText(page, "Yes, allow");
+  await page.waitForSelector("#zsiq_float");
+  const n = await page.evaluate(nativeOverlap);
+  check("mobile: SalesIQ's own button never covers a control", n.bad.length === 0 && n.visible > 0, `${n.visible}/${n.stops} stops visible ${n.bad.slice(0, 4).join("; ")}`);
+}
+
+async function nativeOverlap() {
+  const frame = () => new Promise((f) => requestAnimationFrame(f));
+  const out = { stops: 0, visible: 0, bad: [] };
+  for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 60) {
+    window.scrollTo({ top: y, behavior: "instant" });
+    await frame(); await frame(); await frame();
+    const b = document.querySelector("#zsiq_float").getBoundingClientRect();
+    out.stops++;
+    if (!b.width) continue;
+    out.visible++;
+    for (const c of document.querySelectorAll("main a, main button, main input:not([type=hidden]), main select, main textarea, footer a, footer button")) {
+      for (const q of c.getClientRects()) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 12 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 12) {
+          out.bad.push(`${y}:${c.textContent.trim().slice(0, 20)}`);
+        }
+      }
+    }
+  }
+  return out;
 }
 
 try {
