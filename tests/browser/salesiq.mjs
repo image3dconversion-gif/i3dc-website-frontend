@@ -244,6 +244,17 @@ async function mobileOverlap() {
   await page.waitForSelector("#zsiq_float");
   const n = await page.evaluate(nativeOverlap);
   check("mobile: SalesIQ's own button never covers a control", n.bad.length === 0 && n.visible > 0, `${n.visible}/${n.stops} stops visible ${n.bad.slice(0, 4).join("; ")}`);
+
+  // The homepage animation's pause button once sat under the launcher, which then hid itself.
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${BASE}/`, { waitUntil: "load" });
+  await page.waitForSelector(consentButton);
+  await page.click(consentButton);
+  await sleep(2500);
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await sleep(300);
+  check("desktop: launcher stays visible at the top of the homepage", await page.$eval(launcher, (el) => getComputedStyle(el).opacity === "1"));
 }
 
 async function nativeOverlap() {

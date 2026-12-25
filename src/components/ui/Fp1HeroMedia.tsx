@@ -112,7 +112,7 @@ export function Fp1HeroMedia() {
           onClick={() => setUserPaused((p) => !p)}
           aria-pressed={userPaused}
           aria-label={userPaused ? "Play background animation" : "Pause background animation"}
-          className="absolute bottom-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 xl:bottom-6 xl:right-6"
+          className="absolute bottom-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 xl:bottom-6 xl:left-6 xl:right-auto"
         >
           <span className="grid h-8 w-8 place-items-center rounded-full bg-white/85 shadow-sm ring-1 ring-blue-200">
             {userPaused ? (
