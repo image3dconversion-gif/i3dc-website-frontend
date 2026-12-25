@@ -215,7 +215,10 @@ export async function handleEnquiry(req: Request, deps: IntakeDeps): Promise<Res
 
   // Portal-bound enquiries: the lead is captured (flagged Portal Guidance Needed);
   // guide the user into the Case Portal, where case work actually happens.
-  const toPortal = routing.portal || enquiry.existingCustomer === true;
+  // "Portal help" is the exception: it comes from people without access, or who
+  // cannot sign in, so the sign-in page is a dead end. They get a confirmation.
+  const portalHelp = enquiry.inquiryType === "portal-help";
+  const toPortal = !portalHelp && (routing.portal || enquiry.existingCustomer === true);
   if (toPortal) {
     return NextResponse.json({
       ok: true,
@@ -235,6 +238,8 @@ export async function handleEnquiry(req: Request, deps: IntakeDeps): Promise<Res
     message:
       submit.mode === "dry-run"
         ? "Enquiry validated (preview mode — live CRM submission not yet enabled)."
-        : "Enquiry submitted.",
+        : portalHelp
+          ? "We’ll reply with help on access, invitations or your existing account."
+          : "Enquiry submitted.",
   });
 }

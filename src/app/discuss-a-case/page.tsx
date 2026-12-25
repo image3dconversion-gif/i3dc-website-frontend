@@ -34,6 +34,9 @@ const routes = [
   { title: "Design-to-Delivery", body: "Coordinated planning, design and production handoff where available.", linkLabel: "Start here", href: "?service=design-to-delivery#form" },
   { title: "Global Practice", body: "Cross-border collaboration, file handoff or production coordination.", linkLabel: "Start here", href: "?service=global-practice#form" },
   { title: "Partnership", body: "Labs, DSOs, implant companies, education groups and white-label partners.", linkLabel: "Start here", href: "?service=partnership#form" },
+  // No service key: nothing here maps to one CRM value. The full path clears an
+  // earlier card's ?service=, which a bare "#form" would keep.
+  { title: "Other Digital Dentistry", body: "Smile design, digital models, prosthetic design or something else. We’ll confirm availability and the next step.", linkLabel: "Start here", href: "/discuss-a-case/#form" },
 ];
 
 const afterSteps = [
@@ -49,7 +52,7 @@ export default function DiscussPage() {
       <PageHero
         eyebrow="Contact Image3DConversion"
         h1="Discuss the right workflow before you start the case."
-        body="Tell us what you are planning and which workflow you need help with — guided implant planning, full-arch, immediate-loading, design-only, design-to-delivery, global collaboration or partnership."
+        body="Tell us what you are planning and which workflow you need help with — guided implant planning, full-arch, immediate-loading, design-only, design-to-delivery, another digital dentistry service, global collaboration or partnership."
         note="Please do not place patient-identifying information, DICOM/STL files, clinical photographs or full prescriptions in this public form. Clinical records are submitted only through the authenticated Case Portal after the right route is confirmed."
         primary={{ label: "Go to the enquiry form", href: "#form" }}
         secondary={{ label: cta.openPortal.label, href: cta.openPortal.href, external: true }}
@@ -63,7 +66,7 @@ export default function DiscussPage() {
           need a workflow conversation first — case type, prosthetic objective, production route,
           logistics, clinical leadership or partner scope.
         </p>
-        <div className="mt-8"><RouteCards cards={routes} columns={4} /></div>
+        <div className="mt-8"><RouteCards cards={routes} columns={3} /></div>
       </Section>
 
       <Section tone="tint" aria-labelledby="formsection-h">

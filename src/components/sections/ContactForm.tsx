@@ -15,7 +15,7 @@ import {
 } from "@/lib/enquiry/types";
 import { captureAcquisition } from "@/lib/attribution/acquisition";
 import { readMeasurementConsent } from "@/lib/meta/consent";
-import { contact } from "@/content/site";
+import { contact, portal } from "@/content/site";
 import { COUNTRY_CODES, ORGANISATION_TYPES, PROFESSIONAL_ROLES } from "@/lib/enquiry/qualification-intake";
 
 /**
@@ -113,8 +113,10 @@ export function ContactForm({
         <h3 className="mt-2">Thanks — your enquiry has been received.</h3>
         <p className="mt-3 text-sm text-ink">{successMsg}</p>
         <p className="mt-4 rounded-[var(--radius-card)] border border-line bg-blue-50 px-4 py-3 text-xs text-muted">
-          For a specific case, files, pricing, planning, or case status, we’ll point you to the
-          authenticated I3DC Case Portal — never a public form.
+          <strong>Already invited?</strong>{" "}
+          <a href={portal.loginUrl} className="font-semibold text-brand underline underline-offset-4">Sign in to the Portal</a>{" "}
+          for your files and case status. <strong>New to the Portal?</strong>{" "}
+          <a href={portal.requestInvitationUrl} className="font-semibold text-brand underline underline-offset-4">Request an invitation</a>.
         </p>
         <button
           type="button"
@@ -293,10 +295,10 @@ export function ContactForm({
       </div>
 
       <fieldset className="mt-6 grid gap-5 sm:grid-cols-2">
-        <legend className={labelCls}>About your intended Portal use</legend>
+        <legend className={labelCls}>About you and your organisation</legend>
         {[
-          { name: "professional_role", label: "Professional role for this enquiry", options: PROFESSIONAL_ROLES },
-          { name: "organisation_type", label: "Organisation where you would use the Portal", options: ORGANISATION_TYPES },
+          { name: "professional_role", label: "Professional role", options: PROFESSIONAL_ROLES },
+          { name: "organisation_type", label: "Type of organisation", options: ORGANISATION_TYPES },
         ].map(({ name, label, options }) => (
           <div key={name}>
             <label className={labelCls} htmlFor={name}>{label}{req}</label>
@@ -310,7 +312,7 @@ export function ContactForm({
           <label className={labelCls} htmlFor="country-search">Filter countries by name or code</label>
           <input id="country-search" type="search" className={fieldCls} value={countrySearch}
             onChange={(event) => setCountrySearch(event.target.value)} autoComplete="off" />
-          <label className={labelCls + " mt-3"} htmlFor="country">Country where you would use the Portal{req}</label>
+          <label className={labelCls + " mt-3"} htmlFor="country">Country{req}</label>
           <select id="country" name="country" required value={country} className={fieldCls}
             onChange={(event) => setCountry(event.target.value)}>
             <option value="">Select a country</option>
@@ -328,7 +330,7 @@ export function ContactForm({
           practices. Tell us what you need here and we will confirm the right route.
         </p>
         <p className="mt-1 text-xs text-muted">
-          This form is for general questions, portal help, and collaboration enquiries only.
+          Use this form for service enquiries, general questions, portal help and collaboration.
           Do not include patient identifiers or clinical files (no DICOM, STL, CBCT, photographs
           or prescriptions) — those are handled securely in the authenticated Case Portal.
         </p>
@@ -341,7 +343,7 @@ export function ContactForm({
           name="summary"
           required
           rows={4}
-          placeholder="Ask a general question about I3DC, portal access, service categories, or collaboration — no patient names, case files or identifiers."
+          placeholder="Tell us which service you need, or ask about portal access or collaboration — no patient names, case files or identifiers."
           className={fieldCls}
         />
       </div>

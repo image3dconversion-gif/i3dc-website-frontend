@@ -47,7 +47,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About Image3DConversion"
         h1="Built for the digital workflow behind predictable implant dentistry."
-        body="Image3DConversion supports dental practices and professional partners with digital implant planning, surgical guide design, prosthetic workflow coordination and production-ready case outputs — making complex implant workflows clearer, more structured and easier to execute from diagnosis to final approval."
+        body="Image3DConversion supports dental practices and professional partners with digital implant planning, surgical guide design, prosthetic workflow coordination and production-ready case outputs. Implant workflows are our core, and we work as an extension of your team across wider digital dentistry needs too."
         note="Image3DConversion supports digital planning and workflow preparation. Diagnosis, treatment indication, patient consent, surgical execution and final clinical approval remain with the treating clinician or responsible professional team."
         primary={{ label: "Work With Us", href: "/discuss-a-case/" }}
         secondary={{ label: cta.openPortal.label, href: cta.openPortal.href, external: true }}
@@ -119,8 +119,8 @@ export default function AboutPage() {
       </Section>
 
       <CtaBand
-        heading="Work with a team built around guided implant workflow clarity."
-        body="Whether you are a dental practice, global partner, lab, implant company or training ecosystem, we can help you define the right digital implant workflow route before case execution begins."
+        heading="Let’s make digital dentistry easier for your practice."
+        body="Whether you are a dental practice, global partner, lab, implant company or training ecosystem, tell us what you are working on and we will help you find the right route."
         primary={{ label: "Work With Us", href: "/discuss-a-case/" }}
         secondary={{ label: "Explore Global Practice Workflows", href: "/global-practices/" }}
       />

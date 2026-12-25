@@ -104,12 +104,12 @@ async function newPage(browser) {
 /** Neutral wording by default so this file tests navigation, not routing. */
 const NEUTRAL = "I would like planning support for an upcoming procedure.";
 
-async function fillAndSubmit(page, message = NEUTRAL) {
+async function fillAndSubmit(page, message = NEUTRAL, type = "service-information") {
   await page.type("#name", "ZZ Browser Regression");
   await page.type("#org", "ZZ Regression Clinic");
   await page.type("#email", "zz.browser@example.invalid");
   await page.type("#summary", message);
-  await page.select("#inquiryType", "service-information");
+  await page.select("#inquiryType", type);
   await page.select("#professional_role", "dentist");
   await page.select("#organisation_type", "clinic");
   await page.select("#country", "IN");
@@ -176,6 +176,34 @@ async function fillAndSubmit(page, message = NEUTRAL) {
         rec?.Service_Interest === undefined && rec?.Workflow_Interest === undefined,
         `${rec?.Service_Interest} / ${rec?.Workflow_Interest}`);
 await page.close();
+    }
+
+    // ── 3b. The open-ended card clears an earlier choice ───────────────────
+    {
+      const page = await newPage(browser);
+      await page.goto(`http://127.0.0.1:${PORT}/discuss-a-case/?service=design-only`, { waitUntil: "networkidle0" });
+      await page.evaluate(() => [...document.querySelectorAll("main li a")].find((x) => /Other Digital Dentistry/.test(x.textContent)).click());
+      await page.waitForFunction(() => window.location.search === "", { timeout: 10000 });
+      const rec = await fillAndSubmit(page, "We would like help with a smile design.");
+      check("Other Digital Dentistry clears an earlier service and still submits",
+        rec !== undefined && rec.Service_Interest === undefined && rec.Workflow_Interest === undefined,
+        `${rec?.Service_Interest} / ${rec?.Inquiry_Category}`);
+      await page.close();
+    }
+
+    // ── 3c. Portal Help is answered on the page, with both routes offered ──
+    {
+      const page = await newPage(browser);
+      await page.goto(`http://127.0.0.1:${PORT}/discuss-a-case/?utm_source=zz-src&utm_campaign=zz-camp`, { waitUntil: "networkidle0" });
+      const rec = await fillAndSubmit(page, "How do I get access?", "portal-help");
+      await page.waitForFunction(() => /has been received/.test(document.body.innerText), { timeout: 10000 }).catch(() => {});
+      const links = await page.evaluate(() => [...document.querySelectorAll("main a")].map((x) => x.getAttribute("href")));
+      check("Portal Help stays on the site and offers sign-in and an invitation",
+        page.url().includes("/discuss-a-case/") && links.includes("/case-portal/#request-invitation") && links.includes("https://portal.image3dconversion.com/"), page.url());
+      check("Portal Help keeps role, organisation, country and campaign data",
+        Boolean(rec?.Designation && rec?.Industry && rec?.Country) && rec?.UTM_Source === "zz-src" && rec?.UTM_Campaign === "zz-camp",
+        `${rec?.Designation} / ${rec?.Industry} / ${rec?.Country} / ${rec?.UTM_Source}`);
+      await page.close();
     }
 
     // ── 4. Routing: everyday service vocabulary must not reach the portal lane ─

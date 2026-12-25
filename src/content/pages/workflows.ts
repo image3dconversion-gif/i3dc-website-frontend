@@ -265,7 +265,7 @@ export const workflows: Record<string, WorkflowEntry> = {
       "Technical data preparation is separate from radiology interpretation. Diagnostic interpretation remains a clinical responsibility of the treating or reporting professional.",
     ],
     faq: [
-      { q: "Do you interpret the CBCT?", a: "No. We prepare and align data for planning. Radiological interpretation is a separate clinical responsibility of the treating or reporting professional." },
+      { q: "Do you interpret the CBCT?", a: "Please ask our team about current availability. Our data preparation covers aligning records for planning, which is separate from radiological interpretation. Diagnostic interpretation remains the responsibility of the treating or reporting professional." },
       { q: "What if a scan is not usable?", a: "We tell you exactly what is missing or misaligned before planning, so you can re-capture only what is needed." },
     ],
     ctaHeading: "Prepare your case data.",

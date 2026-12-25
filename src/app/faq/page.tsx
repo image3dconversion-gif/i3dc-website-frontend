@@ -34,6 +34,7 @@ const groups: { title: string; items: QA[] }[] = [
       { q: "Where should a new practice begin?", a: "Start with Discuss a Case. The Case Portal is live but invite-only, so a new practice begins with a workflow enquiry or an invitation request, which we review before access is granted." },
       { q: "Can I upload DICOM, STL or photos on the public FAQ page?", a: "No. Public pages explain preparation and collect non-identifying enquiries only. Clinical files belong inside the authenticated Case Portal or another approved professional intake route." },
       { q: "Who approves the final plan or design?", a: "The treating clinician or responsible professional team must review and approve the clinical direction. Image3DConversion supports digital planning and workflow preparation within the agreed scope." },
+      { q: "Do you help with digital dentistry beyond implants?", a: "Please ask. Implant planning and guided surgery are our core services, and you can also enquire about smile design, digital models and prosthetic design. We will confirm availability and scope." },
       { q: "What if I’m not sure whether my case is guided, design-only or design-to-delivery?", a: "Use the public discussion route with a non-identifying workflow summary. The team can help route the enquiry before clinical records are submitted." },
     ],
   },

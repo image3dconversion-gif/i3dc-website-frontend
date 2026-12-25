@@ -514,6 +514,24 @@ describe("synthetic submissions", () => {
   });
 });
 
+describe("where the visitor goes after submitting", () => {
+  test("portal help is confirmed on the page, never sent to a sign-in it may not have", async () => {
+    setEnv(liveEnv());
+    for (const existingCustomer of [false, true]) {
+      const r = await deliver(enquiry({ inquiryType: "portal-help", existingCustomer }));
+      assert.equal(r.body.action, "submitted");
+      assert.ok(!("redirectUrl" in r.body));
+    }
+    assert.equal(zohoCreates.length, 2);
+  });
+
+  test("other existing-customer enquiries still go to the Portal", async () => {
+    setEnv(liveEnv());
+    const r = await deliver(enquiry({ inquiryType: "existing-customer-support" }));
+    assert.equal(r.body.action, "redirect");
+  });
+});
+
 describe("delivery is off until chosen", () => {
   test("delivery unset: CRM create succeeds, nothing is scheduled", async () => {
     setEnv(liveEnv({ META_CAPI_DELIVERY: undefined }));

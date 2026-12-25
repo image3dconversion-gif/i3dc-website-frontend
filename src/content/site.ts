@@ -11,10 +11,10 @@
 export const site = {
   name: "Image3DConversion",
   shortName: "I3DC",
-  descriptor: "The Digital Workflow Partner for Guided Implantology",
+  descriptor: "Connected digital dentistry workflows for dental practices",
   northStar: "Plan the outcome. Guide the execution.",
   footerLine:
-    "Digital implant planning, surgical guide workflows and case coordination for dental professionals.",
+    "Implant planning, surgical guides and wider digital dentistry support for dental professionals.",
   professionalNotice:
     "Image3DConversion works with dental professionals and authorised workflow partners. Patients should consult their treating dentist.",
   // Public marketing origin. The authenticated Case Portal lives elsewhere and
