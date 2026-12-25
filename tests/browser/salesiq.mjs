@@ -57,7 +57,7 @@ if (!process.env.SKIP_BUILD && spawnSync(process.execPath, [next, "build"], { en
 const server = spawn(process.execPath, [next, "start", "-p", String(PORT)], { env, stdio: "ignore" });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 
-const launcher = 'aside button[aria-label="Chat with us"]';
+const launcher = 'aside button[aria-label="Ask about services or Portal access"]';
 const consentButton = 'section[aria-label="Advertising measurement choice"] button:last-of-type';
 
 async function open(path, { mobile = false, mode = "stub" } = {}) {

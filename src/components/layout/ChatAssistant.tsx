@@ -281,7 +281,7 @@ export function ChatAssistant({ src }: { src: string }) {
           ref={launcher}
           type="button"
           onClick={openChat}
-          aria-label="Chat with us"
+          aria-label="Ask about services or Portal access"
           aria-busy={status === "loading" && wantsWindow.current}
           className={`inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-pill bg-brand px-3 text-sm font-bold text-white shadow-[var(--shadow-float)] hover:bg-brand-hover sm:px-5 ${yielding ? yieldCls : ""}`}
         >
@@ -289,7 +289,7 @@ export function ChatAssistant({ src }: { src: string }) {
             <path d="M4 5h16v11H10l-4 4v-4H4z" />
           </svg>
           <span className="hidden sm:inline">
-            {status === "loading" && wantsWindow.current ? "Opening chat…" : "Chat with us"}
+            {status === "loading" && wantsWindow.current ? "Opening chat…" : "Ask about services or Portal access"}
           </span>
         </button>
       )}
