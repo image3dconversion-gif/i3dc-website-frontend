@@ -45,10 +45,14 @@ const labelCls = "block text-sm font-semibold text-heading";
 const req = <span className="text-brand"> *</span>;
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-const countryOptions = COUNTRY_CODES.map((code) => ({
+const localizedCountries = COUNTRY_CODES.map((code) => ({
   code,
   label: regionNames.of(code) ?? code,
 })).sort((a, b) => a.label.localeCompare(b.label, "en"));
+
+// Server and browser ICU versions can disagree on labels and sort order.
+// Start with stable codes so hydration never replaces the consent controls.
+const initialCountries = COUNTRY_CODES.map((code) => ({ code, label: code as string }));
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -69,6 +73,8 @@ export function ContactForm({
   const [successMsg, setSuccessMsg] = useState<string>("");
 
   // Capture attribution + page source on the client (no Suspense needed).
+  const [countryOptions, setCountryOptions] = useState(initialCountries);
+  useEffect(() => setCountryOptions(localizedCountries), []);
   const searchParams = useSearchParams();
 
   /**
