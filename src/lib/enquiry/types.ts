@@ -337,6 +337,7 @@ export interface EnquiryPayload {
   consentWhatsAppOperational?: boolean;
   /** Optional, unticked by default: marketing email. */
   consentEmailMarketing?: boolean;
+  marketingChoice?: "none" | "both" | "email" | "whatsapp";
   /** Optional, unticked by default: marketing WhatsApp. */
   consentWhatsAppMarketing?: boolean;
   /**
@@ -368,6 +369,7 @@ export interface NormalisedEnquiry
   extends Omit<EnquiryPayload, "companyWebsite" | "attribution" | "formType"> {
   /** Always resolved server-side; never optional past validation. */
   formType: FormType;
+  unboundWhatsAppReply?: boolean;
   /** Exact state only: anything else, or nothing, is UNKNOWN. */
   measurementConsent: MeasurementConsent;
   /** Set server-side by the intake pipeline, never read from the request body. */

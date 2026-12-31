@@ -1,5 +1,6 @@
 "use client";
 
+import { MarketingChoice, readMarketingChoice } from "./MarketingChoice";
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 import { captureAcquisition } from "@/lib/attribution/acquisition";
@@ -97,8 +98,7 @@ export function PortalInterestForm() {
       invitationReplyEmail: fd.get("invitationReplyEmail") === "on",
       invitationReplyWhatsApp: fd.get("invitationReplyWhatsApp") === "on",
       // Promotional choices: optional, unticked, and never a condition of access.
-      consentEmailMarketing: fd.get("consentEmailMarketing") === "on",
-      consentWhatsAppMarketing: fd.get("consentWhatsAppMarketing") === "on",
+      marketingChoice: readMarketingChoice(fd),
       companyWebsite: String(fd.get("companyWebsite") || ""), // honeypot
       pageSource: "/case-portal/",
       utm: meta.utm,
@@ -226,21 +226,7 @@ export function PortalInterestForm() {
         <p className="text-xs text-muted">
           These cover our reply to this request only.
         </p>
-        <p className="pt-2 text-sm font-semibold text-heading">Optional: I3DC updates</p>
-        <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" name="consentEmailMarketing" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
-          <span>
-            Email me practice tips, service updates and invitations to discuss services: up to four
-            in the first week, then occasionally. I can unsubscribe at any time.
-          </span>
-        </label>
-        <label className="flex items-start gap-2 text-sm text-ink">
-          <input type="checkbox" name="consentWhatsAppMarketing" className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40" />
-          <span>
-            Send me the same on WhatsApp: up to four messages in the first week, then occasionally.
-            I can reply STOP at any time.
-          </span>
-        </label>
+        <MarketingChoice />
         <p className="text-xs text-muted">Your invitation request does not depend on these choices.</p>
       </div>
 

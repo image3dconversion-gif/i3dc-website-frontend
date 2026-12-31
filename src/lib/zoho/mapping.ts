@@ -165,7 +165,9 @@ function buildDescription(e: NormalisedEnquiry, portalRouted: boolean): string {
     `Existing customer: ${e.existingCustomer ? "Yes" : "No"}`,
     e.pageSource && `Submitted from: ${e.pageSource}`,
     "",
-    "Permissions (each ticked separately; unticked = refused):",
+    e.consentWordingVersion.endsWith("-v3")
+      ? "Permissions (optional marketing choice by channel, four updates total in week one):"
+      : "Permissions (each ticked separately; unticked = refused):",
     `  Processing this ${portalInterest ? "request" : "enquiry"}: ${yesNo(e.consentSelections.processing)}`,
     // Invitation replies are request-specific and are NEVER subscription
     // evidence. The promotional choices are listed separately below.
@@ -176,6 +178,8 @@ function buildDescription(e: NormalisedEnquiry, portalRouted: boolean): string {
     !portalInterest && `  Operational WhatsApp:    ${yesNo(e.consentSelections.operationalWhatsApp)}`,
     `  Email marketing:         ${yesNo(e.consentSelections.emailMarketing)}`,
     `  WhatsApp marketing:      ${yesNo(e.consentSelections.whatsAppMarketing)}`,
+    e.marketingChoice && `  Selected updates: ${e.marketingChoice}`,
+    e.unboundWhatsAppReply && "  WhatsApp reply requested without a usable submitted number",
     `  Captured at: ${e.consentCapturedAtIso} · Source: ${e.consentSource} · Wording: ${e.consentWordingVersion}`,
     // The only durable record of a many-to-many interest selection: the CRM has
     // no field that can hold it (reported as a persistence gap, not invented).

@@ -274,3 +274,31 @@ describe("form security: personal data cannot reach the URL", () => {
     });
   }
 });
+
+describe("Optional V3 combined choice", () => {
+  for (const make of [service, invitation]) {
+    test(make.name + " respects scope and records server provenance", () => {
+      for (const marketingChoice of ["none", "both", "email", "whatsapp", true, ["both"], null]) {
+        const r = record(make({ marketingChoice, phone: "9876543210", consentWordingVersion: "fake" }));
+        assert.equal(r.Consent_Wording_Version, make === service ? "i3dc-service-v3" : "i3dc-invite-v3");
+        assert.equal(r.Consent_Email_Marketing === true, marketingChoice === "both" || marketingChoice === "email");
+        assert.equal(r.Consent_WA_Marketing === true, marketingChoice === "both" || marketingChoice === "whatsapp");
+        assert.ok(!r.Consent_WA_Operational);
+        assert.ok(r.Consent_Captured_At);
+      }
+      const mixed = record(make({ marketingChoice: "both", consentEmailMarketing: true }));
+      assert.ok(!mixed.Consent_Email_Marketing && !mixed.Consent_WA_Marketing);
+    });
+  }
+});
+
+test("V3 never transfers a missing or unusable WhatsApp destination to an existing identity", () => {
+  for (const make of [service, invitation]) for (const marketingChoice of ["both", "whatsapp"]) {
+    for (const phone of ["", "+1", "unknown", "+4412345678901234567", "invalid9876543210"]) {
+      const r = record(make({ marketingChoice, phone, consentWhatsAppOperational: true, invitationReplyWhatsApp: true }));
+      assert.equal(r.Consent_Email_Marketing === true, marketingChoice === "both");
+      assert.ok(!("Consent_WA_Marketing" in r) && !("Consent_WA_Operational" in r));
+      assert.ok(String(r.Description).includes("Selected updates: " + marketingChoice));
+    }
+  }
+});

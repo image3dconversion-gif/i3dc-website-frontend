@@ -183,7 +183,8 @@ async function fillService(page) {
         const page = await newPage(browser);
         await page.goto(`${base}/discuss-a-case/?service=guided-implant-planning`, { waitUntil: "networkidle0" });
         await fillService(page);
-        await page.$eval('input[name="consentEmailMarketing"]', (el) => el.click());
+        await page.select('select[name="marketingChannel"]', 'email');
+        await page.$eval('input[name="keepConnected"]', (el) => el.click());
         await page.$eval('input[value="guides"]', (el) => el.click());
         await page.$eval('input[value="portal"]', (el) => el.click());
         const before = creates.length;
@@ -192,7 +193,7 @@ async function fillService(page) {
         const r = creates.at(-1) ?? {};
         check("C service enquiry reaches the CRM", creates.length === before + 1);
         check("C provenance is the service surface",
-          r.Consent_Source === "service" && r.Consent_Wording_Version === "i3dc-service-v2",
+          r.Consent_Source === "service" && r.Consent_Wording_Version === "i3dc-service-v3",
           `${r.Consent_Source} / ${r.Consent_Wording_Version}`);
         check("C the granted promotional email is recorded", r.Consent_Email_Marketing === true);
         check("C ungranted promotional WhatsApp is OMITTED, not false",
@@ -216,6 +217,8 @@ async function fillService(page) {
         await page.type("#pi-email", EMAIL);
         await page.$eval('form#notify input[name="consent"]', (el) => el.click());
         await page.$eval('form#notify input[name="invitationReplyEmail"]', (el) => el.click());
+        await page.$eval("#pi-phone", (el) => { el.value = ""; });
+        await page.type("#pi-phone", PHONE);
         await page.$eval('form#notify input[name="invitationReplyWhatsApp"]', (el) => el.click());
         const before = creates.length;
         await page.$eval('form#notify button[type="submit"]', (el) => el.click());
@@ -223,7 +226,7 @@ async function fillService(page) {
         const r = creates.at(-1) ?? {};
         check("D invitation request reaches the CRM", creates.length === before + 1);
         check("D provenance is the invitation surface",
-          r.Consent_Source === "portal-invite" && r.Consent_Wording_Version === "i3dc-invite-v2",
+          r.Consent_Source === "portal-invite" && r.Consent_Wording_Version === "i3dc-invite-v3",
           `${r.Consent_Source} / ${r.Consent_Wording_Version}`);
         check("D NO promotional email permission is established",
           !("Consent_Email_Marketing" in r), JSON.stringify(r.Consent_Email_Marketing));
@@ -247,7 +250,8 @@ async function fillService(page) {
           'form#notify input[name^="consent"][name$="Marketing"]', (e) => e.length === 2 && e.every((x) => !x.checked)));
         await page.type("#pi-name", NAME);
         await page.type("#pi-email", EMAIL);
-        for (const n of ["consent", "invitationReplyEmail", "consentEmailMarketing"])
+        await page.select('select[name="marketingChannel"]', 'email');
+        for (const n of ["consent", "invitationReplyEmail", "keepConnected"])
           await page.$eval(`form#notify input[name="${n}"]`, (el) => el.click());
         const before = creates.length;
         await page.$eval('form#notify button[type="submit"]', (el) => el.click());

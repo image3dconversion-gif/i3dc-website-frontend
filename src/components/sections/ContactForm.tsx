@@ -1,5 +1,6 @@
 "use client";
 
+import { MarketingChoice, readMarketingChoice } from "./MarketingChoice";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -152,8 +153,7 @@ export function ContactForm({
       consent: fd.get("consent") === "on",
       // Read independently — an unticked box is a refusal, not an inherited yes.
       consentWhatsAppOperational: fd.get("consentWhatsAppOperational") === "on",
-      consentEmailMarketing: fd.get("consentEmailMarketing") === "on",
-      consentWhatsAppMarketing: fd.get("consentWhatsAppMarketing") === "on",
+      marketingChoice: readMarketingChoice(fd),
       // Voluntary topics. Keys only — the server maps them to controlled labels.
       professionalInterests: fd.getAll("professionalInterests").map(String),
       companyWebsite: String(fd.get("companyWebsite") || ""), // honeypot
@@ -381,22 +381,7 @@ export function ContactForm({
             />
             <span>Send me WhatsApp updates about <strong>this enquiry</strong> (no marketing).</span>
           </label>
-          <label className="flex items-start gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              name="consentEmailMarketing"
-              className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40"
-            />
-            <span>Email me practice tips, service updates and invitations to discuss services: up to four in the first week, then occasionally. I can unsubscribe at any time.</span>
-          </label>
-          <label className="flex items-start gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              name="consentWhatsAppMarketing"
-              className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand focus:ring-[var(--focus-ring)]/40"
-            />
-            <span>Send me the same on WhatsApp: up to four messages in the first week, then occasionally. I can reply STOP at any time.</span>
-          </label>
+          <MarketingChoice />
         </div>
 
         {/* Voluntary topics. Optional, unticked, and never a precondition: the
@@ -407,7 +392,7 @@ export function ContactForm({
             Topics you&rsquo;d like to hear about (optional)
           </p>
           <p className="mb-2.5 mt-1 text-xs text-muted">
-            Only applies to the channels you ticked above. Your enquiry is answered either way.
+            Applies only to updates you choose. Your enquiry is answered either way.
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {PROFESSIONAL_INTEREST_KEYS.map((key) => (

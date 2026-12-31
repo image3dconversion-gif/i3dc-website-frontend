@@ -227,13 +227,22 @@ export function validateEnquiry(
   // Reply permissions belong to the invitation route and the operational choice to
   // the service route, enforced here. Both routes offer the optional promotional
   // choices; a reply permission is never read as one.
+  // A malformed or mixed opt-in never blocks the request or grants promotion.
+  const v3 = Object.hasOwn(body, "marketingChoice");
+  const choice = v3 && !("consentEmailMarketing" in body) && !("consentWhatsAppMarketing" in body)
+    ? body.marketingChoice : "none";
+  // V3 can bind a WhatsApp choice only to a usable number on THIS request.
+  // Preserve the selected scope separately, including an unbound request.
+  const phoneBound = !v3 || (/^(?:\+|00)?[\d\s()./-]+$/.test(phone ?? "")
+    && /^\+[1-9]\d{7,14}$/.test(phoneNormalisation.normalised ?? "")
+    && (phone?.replace(/\D/g, "").replace(/^00/, "").length ?? 0) <= 15);
   const consentSelections: ConsentSelections = {
     processing: true,
     invitationReplyEmail: isPortalInterest && optIn(body.invitationReplyEmail),
-    invitationReplyWhatsApp: isPortalInterest && optIn(body.invitationReplyWhatsApp),
-    operationalWhatsApp: !isPortalInterest && optIn(body.consentWhatsAppOperational),
-    emailMarketing: optIn(body.consentEmailMarketing),
-    whatsAppMarketing: optIn(body.consentWhatsAppMarketing),
+    invitationReplyWhatsApp: isPortalInterest && phoneBound && optIn(body.invitationReplyWhatsApp),
+    operationalWhatsApp: !isPortalInterest && phoneBound && optIn(body.consentWhatsAppOperational),
+    emailMarketing: v3 ? choice === "email" || choice === "both" : optIn(body.consentEmailMarketing),
+    whatsAppMarketing: v3 ? phoneBound && (choice === "whatsapp" || choice === "both") : optIn(body.consentWhatsAppMarketing),
   };
 
   // Voluntary interests: controlled labels only, never client text, de-duplicated,
@@ -261,6 +270,10 @@ export function validateEnquiry(
     existingCustomer: body.existingCustomer === true,
     consent: true,
     consentWhatsAppOperational: consentSelections.operationalWhatsApp,
+    ...(v3 ? {
+      marketingChoice: choice === "both" || choice === "whatsapp" || choice === "email" ? choice : "none" as const,
+      unboundWhatsAppReply: !phoneBound && optIn(isPortalInterest ? body.invitationReplyWhatsApp : body.consentWhatsAppOperational),
+    } : {}),
     consentEmailMarketing: consentSelections.emailMarketing,
     consentWhatsAppMarketing: consentSelections.whatsAppMarketing,
     pageSource,
@@ -276,7 +289,9 @@ export function validateEnquiry(
     // Server-fixed from the resolved formType, so a client cannot claim another
     // surface's provenance.
     consentSource: CONSENT_SOURCES[formType],
-    consentWordingVersion: CONSENT_WORDING_VERSIONS[formType],
+    consentWordingVersion: v3
+      ? (isPortalInterest ? "i3dc-invite-v3" : "i3dc-service-v3")
+      : CONSENT_WORDING_VERSIONS[formType],
     professionalInterests,
     normalisedEmail: normaliseEmail(email),
     normalisedPhone: phoneNormalisation.normalised,
